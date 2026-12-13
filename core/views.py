@@ -4,9 +4,9 @@ import uuid
 
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.db.models import Avg, Count
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
 from .models import Prompt, PromptRating, Subscription
@@ -169,6 +169,7 @@ def subscription_json(user):
     return {"plan": subscription.plan, "status": subscription.status}
 
 
+@ensure_csrf_cookie
 def home(request):
     ensure_seed_data()
     return render(request, "index.html")
@@ -198,7 +199,6 @@ def read_json(request):
         return None
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 def register(request):
     body = read_json(request)
@@ -222,7 +222,6 @@ def register(request):
     return JsonResponse({"id": user.id, "name": name, "email": email}, status=201)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 def login_view(request):
     body = read_json(request)
@@ -237,14 +236,12 @@ def login_view(request):
     return JsonResponse({"id": user.id, "name": user.get_full_name() or user.username, "email": user.email})
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 def logout_view(request):
     logout(request)
     return JsonResponse({"ok": True})
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 def create_prompt(request):
     body = read_json(request)
@@ -266,7 +263,6 @@ def create_prompt(request):
     return JsonResponse(prompt_json(prompt, request), status=201)
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 def activate_prompt(request, prompt_id):
     try:
@@ -279,7 +275,6 @@ def activate_prompt(request, prompt_id):
     return JsonResponse(prompt_json(prompt, request))
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 def rate_prompt(request, prompt_id):
     if not request.user.is_authenticated:
@@ -302,7 +297,6 @@ def rate_prompt(request, prompt_id):
     return JsonResponse({"rating": round(float(aggregate["rating"] or 0), 1), "ratingCount": aggregate["count"] or 0, "userRating": rating})
 
 
-@csrf_exempt
 @require_http_methods(["POST"])
 def checkout(request):
     if not request.user.is_authenticated:
@@ -331,9 +325,11 @@ def checkout(request):
             mode="subscription",
             customer=subscription.stripe_customer_id,
             line_items=[{"price": price_id, "quantity": 1}],
+            metadata={"plan": plan},
+            subscription_data={"metadata": {"plan": plan}},
             success_url=f"{request.build_absolute_uri('/')}?billing=success",
             cancel_url=f"{request.build_absolute_uri('/')}?billing=canceled",
         )
         return JsonResponse({"configured": True, "checkoutUrl": session.url})
-    except Exception as error:
-        return JsonResponse({"configured": True, "error": "Unable to start checkout.", "detail": str(error)}, status=502)
+    except Exception:
+        return JsonResponse({"configured": True, "error": "Unable to start checkout. Please try again or contact support."}, status=502)
