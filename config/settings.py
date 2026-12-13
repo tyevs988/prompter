@@ -8,7 +8,7 @@ SECRET_KEY = os.environ.get(
     "django-insecure-local-development-key-change-for-production",
 )
 DEBUG = os.environ.get("PROMPTER_DEBUG", "1") != "0"
-ALLOWED_HOSTS = os.environ.get("PROMPTER_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+ALLOWED_HOSTS = os.environ.get("PROMPTER_ALLOWED_HOSTS", "localhost,127.0.0.1,0.0.0.0").split(",")
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -43,7 +43,7 @@ DATABASES = {
     }
 }
 
-STATIC_URL = "/"
+STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "public"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

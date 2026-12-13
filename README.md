@@ -1,6 +1,6 @@
 # PromptForge
 
-Prompter v2.3 is a local-first prompt evaluation workspace. It provides a searchable prompt library, prompt version management, simulated multi-model benchmarks, persistent evaluation history, interactive charts, and one-click handoff to popular AI chat services.
+PromptForge is a polished local-first workspace for creating, improving, saving, rating, and sharing AI prompts. It includes guided wizards, beginner tutorials, a searchable prompt library, and one-click handoff to popular AI chat services.
 
 ## Getting started
 
@@ -15,16 +15,18 @@ Open http://localhost:4173.
 ## Core workflows
 
 - **Create or reuse prompts:** Browse built-in templates, search by name or instruction, activate a saved version, or create a new version.
-- **Run a benchmark:** Select supported model profiles, set the test-case count, and run a local benchmark simulation.
-- **Review results:** Compare scores and latency in charts or inspect the persistent evaluation archive.
+- **Build a prompt:** Use the Prompt Studio or guided standard, system, and master prompt wizards.
+- **Learn:** Follow practical tutorials for role, task, context, format, system rules, and reusable prompt frameworks.
+- **Review and organize:** Search, filter, version, activate, and rate prompts.
 - **Continue in an AI chat:** Open the current prompt in ChatGPT, Claude, Gemini, Microsoft Copilot, or Perplexity.
+- **Choose a plan:** Preview Free, Pro, Team, and Enterprise offerings.
 - **Organize prompts:** Filter by category and difficulty and see which prompts fit a task.
 - **Share a rating:** Create a local account and save a 1–5 star rating for prompts.
 - **Keep an account:** Registration and sign-in use Django's persistent local user and session system.
 
 ## Persistence
 
-Prompts, evaluation history, and benchmark results are stored in the SQLite database at `data/prompter.sqlite3`. Django creates the database schema with `manage.py migrate`.
+Prompts, prompt ratings, and subscription state are stored in the SQLite database at `data/prompter.sqlite3`. Django creates the database schema with `manage.py migrate`.
 
 Set `PROMPTER_DB_NAME` to use a custom persistent database location:
 
@@ -32,10 +34,22 @@ Set `PROMPTER_DB_NAME` to use a custom persistent database location:
 PROMPTER_DB_NAME=/absolute/path/prompter.sqlite3 python3 manage.py runserver 0.0.0.0:4173
 ```
 
+## Stripe billing setup
+
+Set the following environment variables to enable subscription checkout:
+
+```bash
+STRIPE_SECRET_KEY=sk_test_or_live_key
+STRIPE_PRO_PRICE_ID=price_pro
+STRIPE_TEAM_PRICE_ID=price_team
+```
+
+The checkout endpoint requires an account and creates a Stripe customer on first upgrade. Configure matching success, cancellation, and webhook handling before taking production payments.
+
 ## Tests
 
 ```bash
 python3 manage.py test
 ```
 
-The test suite verifies state loading, benchmark validation, prompt creation, and malformed JSON handling.
+The test suite verifies state loading, prompt creation, account registration, prompt ratings, and malformed JSON handling.

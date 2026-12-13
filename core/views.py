@@ -27,7 +27,101 @@ TEMPLATES = [
     ("Release note writer", "Convert the change summary into concise release notes. Group updates under Improvements, Fixes, and Breaking Changes. Use plain language, mention affected users, and include migration steps when needed.", "Product", "Beginner"),
     ("Research synthesizer", "Synthesize the supplied sources into an evidence-led summary. Separate established findings from assumptions, note disagreement or uncertainty, and cite each source for material claims.", "Research", "Advanced"),
     ("Job description", "Create a clear, inclusive job description for the role below. Include responsibilities, essential qualifications, preferred qualifications, success outcomes, and a concise team description. Avoid unnecessary credentials or jargon.", "Product", "Intermediate"),
+    ("Email reply drafter", "Draft a professional email response to the message below. Confirm the key concern, answer directly, state any next step or deadline, and close with a clear call to action. Keep the tone warm and concise.", "Writing", "Beginner"),
+    ("Blog outline builder", "Create a detailed blog outline for the topic below. Include a compelling introduction, 5–8 useful sections, practical examples, internal links to suggest, FAQs, and a strong conclusion. Optimize for a specific reader and intent.", "Writing", "Beginner"),
+    ("Social media post", "Turn the source below into a polished social media post for the selected platform. Preserve the core message, lead with an engaging hook, add readable spacing, and end with one relevant action.", "Content", "Beginner"),
+    ("Headline generator", "Generate 15 distinct headline options for the idea below. Include 3 curiosity-led, 3 benefit-led, 3 data-led, 3 direct, and 3 unexpected options. Avoid clickbait and clearly match the intended audience.", "Content", "Intermediate"),
+    ("Landing page copy", "Write landing page copy for the offer below. Include a clear value proposition, audience problem, benefits, proof or credibility cues, objections, a FAQ, and a focused call to action.", "Content", "Intermediate"),
+    ("Brand voice guide", "Create a brand voice guide from the examples below. Describe tone, vocabulary, sentence style, points of view, do-and-do-not rules, and three before-and-after writing examples.", "Content", "Advanced"),
+    ("Python code assistant", "Act as a senior Python engineer. Help complete the requested task using clear, idiomatic, maintainable code. Explain assumptions briefly, handle edge cases, and include focused tests for important behavior.", "Engineering", "Intermediate"),
+    ("JavaScript debugger", "Debug the JavaScript issue below. Explain the likely root cause, show a minimal fixed implementation, identify related failure cases, and suggest a regression test.", "Engineering", "Intermediate"),
+    ("API design reviewer", "Review the API design below for consistency, clarity, security, versioning, pagination, error handling, and developer experience. Prioritize findings and propose concrete alternatives.", "Engineering", "Advanced"),
+    ("Pull request reviewer", "Review the pull request summary or diff below. Identify correctness issues, security risks, regressions, missing tests, maintainability concerns, and user-facing behavior. Keep feedback concise and actionable.", "Engineering", "Advanced"),
+    ("Documentation writer", "Create practical documentation for the feature below. Include purpose, prerequisites, setup, examples, common options, troubleshooting, limitations, and a concise next step.", "Engineering", "Intermediate"),
+    ("Bug report creator", "Convert the notes below into a high-quality bug report. Include environment, expected behavior, actual behavior, reproduction steps, evidence, severity, and a proposed acceptance check.", "Engineering", "Beginner"),
+    ("Spreadsheet formula", "Write the spreadsheet formula needed for the described task. State the sheet assumptions, show the formula, explain each input, and provide a short example without altering source data.", "Data", "Intermediate"),
+    ("Chart recommendation", "Recommend the clearest chart for the dataset and question below. Explain why it fits, identify misleading alternatives, state required fields, and provide a plain-text chart specification.", "Data", "Beginner"),
+    ("Data cleaning plan", "Create a data cleaning and quality plan for the dataset description below. Cover schema, duplicate records, missing values, outliers, category consistency, lineage, validation, and a safe cleanup order.", "Data", "Advanced"),
+    ("Decision matrix", "Create an objective decision matrix for the options below. Define weighted criteria, score each option with evidence, identify sensitivity risks, and recommend a next decision or experiment.", "Productivity", "Intermediate"),
+    ("Weekly planning coach", "Turn the goals and commitments below into a realistic weekly plan. Prioritize outcomes, protect focus time, identify dependencies, reduce overload, and include a short end-of-week review.", "Productivity", "Beginner"),
+    ("Meeting agenda", "Create a focused meeting agenda from the objective below. Include outcomes, pre-read material, time-boxed topics, owners, decisions required, and a clear follow-up format.", "Productivity", "Beginner"),
+    ("Project risk register", "Build a concise project risk register. Identify probability, impact, trigger, owner, mitigation, contingency, and monitoring action for each material risk.", "Productivity", "Intermediate"),
+    ("User story writer", "Write well-scoped user stories and acceptance criteria for the feature below. Include persona, goal, value, edge cases, accessibility needs, dependencies, and measurable completion rules.", "Product", "Intermediate"),
+    ("Discovery interview guide", "Create a semi-structured customer interview guide for the research goal below. Include objective, screener criteria, open-ended questions, neutral probes, taboo prompts, and synthesis fields.", "Product", "Intermediate"),
+    ("PRD writer", "Turn the feature idea below into a concise product requirements document. Include problem, users, goals, non-goals, use cases, requirements, success metrics, dependencies, risks, and open decisions.", "Product", "Advanced"),
+    ("Experiment plan", "Design a practical product experiment for the hypothesis below. Define the smallest test, audience, primary and guardrail metrics, sample and duration considerations, decision rule, and follow-up steps.", "Product", "Advanced"),
+    ("Lesson plan", "Create a clear lesson plan for the learner and topic below. Include learning goals, prior knowledge, direct instruction, active practice, formative checks, accessibility, and a recap.", "Education", "Beginner"),
+    ("Explain like I'm learning", "Explain the topic below to the specified learner level. Start with the simplest useful mental model, build to detail gradually, use a concrete analogy, and end with a recall check.", "Education", "Beginner"),
+    ("Quiz builder", "Create a varied quiz for the material below. Include difficulty labels, multiple choice, short answer, scenario questions, and an answer key that explains each correct response.", "Education", "Intermediate"),
+    ("Flashcard generator", "Generate focused question-and-answer flashcards from the source below. Cover core concepts, relationships, exceptions, and practical examples without duplicating facts.", "Education", "Beginner"),
+    ("Customer complaint resolver", "Create a de-escalating customer response for the complaint below. Acknowledge impact, summarize the issue accurately, explain the next step, set realistic expectations, and invite follow-up.", "Support", "Beginner"),
+    ("Support article writer", "Write a clear help article for the issue below. Include the symptom, prerequisites, numbered resolution steps, common variants, verification, escalation criteria, and related resources.", "Support", "Intermediate"),
+    ("Help desk macro", "Create a reusable support macro for the situation below. Include placeholders for context, a concise acknowledgment, steps or explanation, a clear owner, and a friendly closing.", "Support", "Beginner"),
+    ("Complaint follow-up", "Draft a follow-up message for a customer issue that remains unresolved. Reaffirm ownership, summarize progress, explain any delay honestly, provide a specific next update, and avoid blame.", "Support", "Intermediate"),
+    ("Brainstorm facilitator", "Facilitate a focused brainstorming session for the challenge below. Generate varied ideas across easy wins, bold alternatives, combinations, reversals, and experimental concepts. Then rank ideas by expected value.", "Content", "Intermediate"),
+    ("Creative story starter", "Create a compelling story opening for the genre, audience, and premise below. Establish a distinct voice, immediate tension, vivid setting, and a clear question that pulls the reader onward.", "Content", "Beginner"),
+    ("Debate argument builder", "Build the strongest fair argument for the position below. Define assumptions, evidence, counterarguments, steelman responses, objections, and uncertainty without using misleading claims.", "Research", "Advanced"),
+    ("Literature review", "Draft a structured literature review for the topic below using the supplied sources. Identify themes, methods, consensus, disagreement, gaps, limitations, and implications for further research.", "Research", "Advanced"),
+    ("Policy summary", "Summarize the policy or guidance below for the intended audience. Separate what applies, who it affects, key obligations, exceptions, dates, and next steps. Clearly mark ambiguity.", "Research", "Intermediate"),
+    ("Negotiation prep", "Prepare a negotiation plan for the situation below. Identify priorities, walk-away points, interests, options, tradeoffs, questions, opening language, concessions, and the recommended next move.", "Productivity", "Advanced"),
 ]
+
+
+def example_for(name):
+    examples = {
+        "Writing assistant": (
+            "Please rewrite this paragraph to be warmer and easier to understand: Our organization has determined that the existing timeline may require adjustment.",
+            "We may need to adjust the current timeline. I’ll share the updated dates as soon as we confirm them."
+        ),
+        "Code reviewer": (
+            "Review this Python function:\ndef divide(a, b):\n    return a / b",
+            "Finding: division by zero raises an uncaught ZeroDivisionError. Add explicit validation or handle the error at the caller boundary, then add tests for zero and negative values."
+        ),
+        "Meeting summarizer": (
+            "The product and support teams met. We agreed to reduce onboarding steps before Friday. Priya will own the copy; Mina will test the new flow.",
+            "Decisions: reduce onboarding steps\nAction: Priya — finalize copy — Friday\nAction: Mina — test the new flow"
+        ),
+        "Customer response": (
+            "A customer waited 12 days for a replacement battery and is asking for a refund.",
+            "Thank you for your patience. I’m sorry we didn’t replace the battery within the expected timeframe. I’ll escalate this today and confirm the refund or replacement path within one business day."
+        ),
+        "Blog outline builder": (
+            "Topic: remote meeting fatigue\nAudience: team leads\nGoal: practical improvement ideas",
+            "Introduction\n1. Recognize meeting fatigue\n2. Reduce recurring meetings\n3. Improve meeting design\n4. Protect focus time\n5. Build team norms\nConclusion and 30-day plan"
+        ),
+        "Email reply drafter": (
+            "Customer asks whether we can move Friday's onboarding session to next Tuesday.",
+            "Subject: Re: Friday onboarding session\n\nHi [Name], Tuesday works for me. I’ll update the invite to [time] and send the prep details before then."
+        ),
+        "Product requirements": (
+            "Idea: let account admins export weekly product usage reports.",
+            "Goals: reduce manual reporting\nUsers: account admins\nIn scope: weekly CSV export and email delivery\nOut of scope: custom report builder\nSuccess metric: 40% fewer support requests"
+        ),
+        "Data analyst": (
+            "Revenue rose 8% but renewal revenue fell 3% over the same quarter.",
+            "Likely pattern: new sales drove growth while retention weakened. Verify segment mix, cohort retention, and discount effects before concluding the trend."
+        ),
+        "Social media post": (
+            "We just launched reusable prompt templates for customer support teams.",
+            "Great customer support starts with a great prompt. Explore reusable support workflows in PromptForge and adapt them to your team."
+        ),
+        "User story writer": (
+            "As an admin, I want to export active team members.",
+            "Acceptance: only visible members are exported; inactive users are excluded; CSV headers are documented; permissions are enforced; large exports show progress."
+        ),
+        "Lesson plan": (
+            "Topic: fractions\nLearner: 10-year-old beginners\nLength: 45 minutes",
+            "Goal: compare simple fractions\nWarm-up: visualize pizza slices\nMini-lesson: numerator and denominator\nPractice: fraction cards\nCheck: three exit questions"
+        ),
+        "Negotiation prep": (
+            "Renewing a software contract at 20% above the previous price.",
+            "Priority: preserve budget\nTradeoff: annual commitment for lower unit cost\nFallback: extend for six months at existing terms\nOpening: explain usage and ask for a revised proposal"
+        ),
+    }
+    return examples.get(name, (
+        "Provide the relevant task details, audience, constraints, and source material.",
+        "A structured, accurate, and actionable response tailored to those inputs."
+    ))
 
 
 def ensure_seed_data():
@@ -37,7 +131,13 @@ def ensure_seed_data():
         Prompt.objects.create(prompt_id="prompt-2", name="Support triage", text="You are a support triage specialist. Classify urgency as low, medium, or high. Explain the decision in one sentence and provide a concrete next action.", version=2, active=True, category="Support", difficulty="Intermediate")
     for name, text, category, difficulty in TEMPLATES:
         if name not in existing_names:
-            Prompt.objects.create(prompt_id=f"prompt-template-{uuid.uuid4()}", name=name, text=text, version=1, category=category, difficulty=difficulty)
+            example_input, example_output = example_for(name)
+            Prompt.objects.create(prompt_id=f"prompt-template-{uuid.uuid4()}", name=name, text=text, version=1, category=category, difficulty=difficulty, example_input=example_input, example_output=example_output)
+    for prompt in Prompt.objects.filter(example_input="", example_output=""):
+        example_input, example_output = example_for(prompt.name)
+        prompt.example_input = example_input
+        prompt.example_output = example_output
+        prompt.save(update_fields=["example_input", "example_output"])
 
 
 def prompt_json(prompt, request=None):
@@ -53,6 +153,8 @@ def prompt_json(prompt, request=None):
         "active": prompt.active,
         "category": prompt.category,
         "difficulty": prompt.difficulty,
+        "exampleInput": prompt.example_input,
+        "exampleOutput": prompt.example_output,
         "rating": round(float(aggregate["rating"] or 0), 1),
         "ratingCount": aggregate["count"] or 0,
         "userRating": user_rating,

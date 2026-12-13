@@ -51,11 +51,13 @@ $$(".nav-item").forEach(item => item.addEventListener("click", () => switchView(
 
 function chatLogo(type) {
   const logos = {
-    chatgpt: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="currentColor"/></svg>',
-    claude: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 3v26M3 16h26M7 7l18 18M25 7 7 25"/></g></svg>',
-    gemini: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c1.9 8.4 5.6 12.1 14 14-8.4 1.9-12.1 5.6-14 14-1.9-8.4-5.6-12.1-14-14 8.4-1.9 12.1-5.6 14-14Z" fill="currentColor"/></svg>',
-    copilot: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="22" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M13 11c2-2 4-2 6 0M13 21c2 2 4 2 6 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-    perplexity: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10 22 6-12 6 12M13 17h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+    chatgpt: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 5.5c-2.9-2.1-7.1-.6-8.1 2.8A7 7 0 0 0 5.5 16c-2.5 2.3-2 6.4.9 8.1.7 3.5 4.8 5.1 7.7 3.1 2.9 2.1 7.1.6 8.1-2.8A7 7 0 0 0 24.5 16c2.5-2.3 2-6.4-.9-8.1-.7-3.5-4.8-5.1-7.6-2.4Z"/><path d="M11 10.5 19 15v7l-8-4.5v-7ZM21 10.5 13 15v7l8-4.5v-7Z"/></g></svg>',
+    claude: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor"><path d="M14.2 3h3.6v26h-3.6z"/><path d="M3 14.2h26v3.6H3z"/><path d="m5.7 7.1 2.5-2.5 18.2 20.3-2.5 2.5z"/><path d="m24.9 4.6 2.5 2.5-18.2 20.3-2.5-2.5z"/></g></svg>',
+    gemini: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.5c2 8.2 6.3 12.5 14.5 14.5C22.3 18 18 22.3 16 30.5 14 22.3 9.7 18 1.5 16 9.7 14 14 9.7 16 1.5Z" fill="currentColor"/><path d="M16 8c1.2 4.9 3.1 6.8 8 8-4.9 1.2-6.8 3.1-8 8-1.2-4.9-3.1-6.8-8-8 4.9-1.2 6.8-3.1 8-8Z" fill="#fff" fill-opacity=".32"/></svg>',
+    copilot: '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="copilotGrad" x1="5" y1="7" x2="27" y2="25"><stop stop-color="#78dbff"/><stop offset=".5" stop-color="#8c7cff"/><stop offset="1" stop-color="#ff74c8"/></linearGradient></defs><path d="M16 4c6.6 0 12 5.4 12 12 0 2.1-.6 4.1-1.6 5.8l-5.2-3.1A6 6 0 1 1 13 10.9l-3-5.1A12 12 0 0 1 16 4Z" fill="url(#copilotGrad)"/><path d="M16 28A12 12 0 0 1 5.6 21.8l5.2-3.1A6 6 0 1 0 19 21.1l3 5.1A12 12 0 0 1 16 28Z" fill="#65d2ff"/></svg>',
+    perplexity: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="22" height="22" rx="3"/><path d="M10 22 16 9l6 13M12.5 17h7"/><path d="M16 9v13"/></g></svg>',
+    deepseek: '<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="deepseekGrad" x1="6" y1="6" x2="26" y2="26"><stop stop-color="#4d93ff"/><stop offset="1" stop-color="#315be8"/></linearGradient></defs><path d="M5 12.5C5 8.9 8.1 6 12 6h8c3.9 0 7 2.9 7 6.5S23.9 19 20 19h-6l-7 6v-6.4A6.3 6.3 0 0 1 5 12.5Z" fill="url(#deepseekGrad)"/><circle cx="12" cy="12" r="1.2" fill="#fff"/><circle cx="16" cy="12" r="1.2" fill="#fff"/><circle cx="20" cy="12" r="1.2" fill="#fff"/></svg>',
+    grok: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6.2 25.8 25.8 6.2M25.8 25.8 6.2 6.2" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35"/></svg>'
   };
   return logos[type];
 }
@@ -72,7 +74,9 @@ function renderChatLinks() {
     ["claude", "Claude", "Anthropic", `https://claude.ai/new?q=${encoded}`],
     ["gemini", "Gemini", "Google", `https://gemini.google.com/app?prompt=${encoded}`],
     ["copilot", "Copilot", "Microsoft", `https://copilot.microsoft.com/?q=${encoded}`],
-    ["perplexity", "Perplexity", "Perplexity AI", `https://www.perplexity.ai/search?q=${encoded}`]
+    ["perplexity", "Perplexity", "Perplexity AI", `https://www.perplexity.ai/search?q=${encoded}`],
+    ["deepseek", "DeepSeek", "DeepSeek", `https://chat.deepseek.com/?prompt=${encoded}`],
+    ["grok", "Grok", "xAI", `https://grok.com/?q=${encoded}`]
   ];
   const container = $("#chat-links");
   if (!container) return;
@@ -99,13 +103,25 @@ function renderPrompts() {
   if (count) count.textContent = `${prompts.length} ${prompts.length === 1 ? "prompt" : "prompts"}`;
   const library = $("#prompt-library");
   if (!library) return;
-  library.innerHTML = prompts.length ? prompts.map(prompt => `
+  library.innerHTML = prompts.length ? prompts.map(prompt => {
+    const sendMessage = encodeURIComponent(`Prompt: ${prompt.name}\n\n${prompt.text}`);
+    const sendDestinations = [
+      ["chatgpt", "ChatGPT", `https://chatgpt.com/?prompt=${sendMessage}`],
+      ["claude", "Claude", `https://claude.ai/new?q=${sendMessage}`],
+      ["gemini", "Gemini", `https://gemini.google.com/app?prompt=${sendMessage}`],
+      ["copilot", "Copilot", `https://copilot.microsoft.com/?q=${sendMessage}`],
+      ["perplexity", "Perplexity", `https://www.perplexity.ai/search?q=${sendMessage}`],
+      ["deepseek", "DeepSeek", `https://chat.deepseek.com/?prompt=${sendMessage}`],
+      ["grok", "Grok", `https://grok.com/?q=${sendMessage}`]
+    ];
+    return `
     <article class="prompt-card">
       <div class="prompt-version-icon">v${prompt.version}</div>
       <div>
         <strong>${escapeHtml(prompt.name)} <span class="active-badge">${prompt.active ? "Active" : `v${prompt.version}`}</span></strong>
         <div class="prompt-tags"><span>${escapeHtml(prompt.category || "General")}</span><span class="difficulty-${(prompt.difficulty || "Intermediate").toLowerCase()}">${escapeHtml(prompt.difficulty || "Intermediate")}</span></div>
         <p>${escapeHtml(prompt.text)}</p>
+        ${prompt.exampleInput ? `<div class="prompt-example"><span>Example input</span><p>${escapeHtml(prompt.exampleInput)}</p></div>` : ""}
         <div class="prompt-rating" data-rating-prompt="${prompt.id}">
           <span class="rating-stars">${[1,2,3,4,5].map(star => `<button type="button" data-rate="${star}" aria-label="Rate ${star} stars">${star <= Math.round(prompt.rating || 0) ? "★" : "☆"}</button>`).join("")}</span>
           <span>${prompt.rating ? `${prompt.rating.toFixed(1)} · ${prompt.ratingCount} ${prompt.ratingCount === 1 ? "rating" : "ratings"}` : "No ratings yet"}</span>
@@ -115,7 +131,14 @@ function renderPrompts() {
         ${prompt.active ? "" : `<button class="secondary-button" data-activate="${prompt.id}">Activate</button>`}
         <button class="secondary-button" data-use="${prompt.id}">Use</button>
       </div>
-    </article>`).join("") : '<div class="library-empty"><strong>No prompts found</strong><span>Try a different search.</span></div>';
+      <div class="prompt-send-actions" aria-label="Send prompt to an AI chat">
+        <span>Send to</span>
+        ${sendDestinations.map(([type, name, href]) =>
+          `<a class="send-logo send-${type}" href="${href}" target="_blank" rel="noopener noreferrer" title="Open in ${name}" aria-label="Open in ${name}">${chatLogo(type)}</a>`
+        ).join("")}
+      </div>
+    </article>`;
+  }).join("") : '<div class="library-empty"><strong>No prompts found</strong><span>Try a different search.</span></div>';
 
   $$("[data-activate]").forEach(button => button.addEventListener("click", async () => {
     await api(`/api/prompts/${encodeURIComponent(button.dataset.activate)}`, { method: "POST" });

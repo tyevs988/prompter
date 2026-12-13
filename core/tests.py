@@ -3,7 +3,7 @@ import json
 from django.test import TestCase
 
 
-class PrompterApiTests(TestCase):
+class PromptForgeApiTests(TestCase):
     def test_state_and_seed_library(self):
         response = self.client.get("/api/state")
 
@@ -49,3 +49,16 @@ class PrompterApiTests(TestCase):
         body = rating.json()
         self.assertEqual(body["rating"], 5)
         self.assertEqual(body["ratingCount"], 1)
+
+    def test_billing_checkout_requires_configuration(self):
+        self.client.post(
+            "/api/auth/register",
+            data=json.dumps({"name": "Billing User", "email": "billing@example.com", "password": "secure-password"}),
+            content_type="application/json",
+        )
+        response = self.client.post(
+            "/api/billing/checkout",
+            data=json.dumps({"plan": "pro"}),
+            content_type="application/json",
+        )
+        self.assertIn(response.status_code, (503, 502))

@@ -1,33 +1,29 @@
-# Prompter roadmap
+# PromptForge roadmap
 
 ## Now
 
-- Searchable built-in prompt library
-- Saved prompt versions and active prompt selection
-- Local benchmark simulations
-- Interactive score and model charts
-- Persistent evaluation history
-- One-click prompt handoff to popular AI chat services
-- Responsive light and dark themes
-- Prompt categories and difficulty levels
-- Prompt ratings with local accounts
+- Prompt Studio for drafting and improving prompts
+- Standard, system, and master prompt wizards
+- Searchable categorized prompt library
+- Prompt versions, activation, and ratings
+- Beginner and advanced tutorials
+- Prompt handoff to popular AI chat services
+- Free, Pro, Team, and Enterprise pricing pages
+- Stripe-ready subscription checkout
 
 ## Next
 
-- Live provider integrations with user-managed API credentials
-- CSV and JSON test-case imports
-- Expected-output and custom rubric support
-- Per-case response details
-- Cost and latency distributions
-- Prompt comparison side by side
-- Import and export of prompt collections
+- AI-assisted prompt review and optimization
+- User-managed cloud synchronization
+- Prompt import and export
+- Template marketplace and creator payouts
+- Team libraries, roles, and approval workflows
+- Usage reporting and conversion analytics
 
 ## Later
 
-- Shared team workspaces
-- Role-based review and approval
-- Scheduled benchmarks
-- CI quality gates
-- Regression alerts
-- Centralized provider policies
-- Optional hosted synchronization
+- Enterprise SSO and private hosting
+- Organization-level prompt governance
+- Shared reusable prompt variables
+- Automated prompt testing
+- Marketplace subscriptions and bundles

@@ -249,7 +249,6 @@ tbody tr:hover { background: rgba(255,255,255,.018); }
 .delete-button { width: 28px; height: 28px; border: 0; border-radius: 7px; background: transparent; color: #626b78; font-size: 17px; }
 .delete-button:hover { background: rgba(255,116,84,.08); color: var(--accent); }
 
-.benchmark-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .55fr); gap: 12px; }
 .studio-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .55fr); gap: 12px; }
 .studio-editor { min-height: 480px; }
 .coach-panel { min-height: 480px; }
@@ -288,7 +287,7 @@ tbody tr:hover { background: rgba(255,255,255,.018); }
 
 .chat-panel { margin-top: 12px; overflow: hidden; }
 .chat-panel-note { color: #697180; font-size: 9px; }
-.chat-links { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 12px; }
+.chat-links { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding: 12px; }
 .chat-link { min-height: 72px; border: 1px solid var(--line); border-radius: 9px; background: #0c0f14; color: var(--ink); display: grid; grid-template-columns: 38px 1fr 16px; align-items: center; gap: 9px; padding: 9px 10px; text-decoration: none; transition: .17s ease; }
 .chat-link:hover { border-color: #3a414f; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,.16); }
 .chat-logo { width: 38px; height: 38px; border-radius: 9px; display: grid; place-items: center; }
@@ -302,6 +301,8 @@ tbody tr:hover { background: rgba(255,255,255,.018); }
 .chat-link-gemini .chat-logo { color: #9a96f4; background: rgba(154,150,244,.1); }
 .chat-link-copilot .chat-logo { color: #79a6eb; background: rgba(121,166,235,.1); }
 .chat-link-perplexity .chat-logo { color: #75c7c2; background: rgba(117,199,194,.1); }
+.chat-link-deepseek .chat-logo { color: #79a5ff; background: rgba(121,165,255,.1); }
+.chat-link-grok .chat-logo { color: #f0f2f5; background: rgba(240,242,245,.07); }
 
 #run-results { margin-top: 12px; }
 .complete-badge { color: #84c99e; background: rgba(98,198,138,.07); border-color: rgba(98,198,138,.16); }
@@ -323,6 +324,18 @@ tbody tr:hover { background: rgba(255,255,255,.018); }
 .prompt-card strong { display: block; margin-bottom: 5px; font-size: 12px; }
 .prompt-card p { margin: 0; color: #7d8594; font-size: 10px; max-width: 430px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .prompt-actions { display: flex; gap: 6px; }
+.prompt-send-actions { grid-column: 1 / -1; min-height: 38px; border-top: 1px solid var(--line-soft); display: flex; align-items: end; gap: 6px; padding-top: 8px; }
+.prompt-send-actions > span { margin-right: 2px; color: #697180; font-size: 8px; text-transform: uppercase; letter-spacing: .1em; }
+.send-logo { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 7px; background: #0c0f14; display: grid; place-items: center; color: #adb4bf; text-decoration: none; transition: .16s ease; }
+.send-logo svg { width: 18px; height: 18px; }
+.send-logo:hover { transform: translateY(-2px); border-color: #3a414f; box-shadow: 0 8px 18px rgba(0,0,0,.16); }
+.send-chatgpt { color: #74d4b7; }
+.send-claude { color: #df9672; }
+.send-gemini { color: #9a96f4; }
+.send-copilot { color: #79a6eb; }
+.send-perplexity { color: #75c7c2; }
+.send-deepseek { color: #79a5ff; }
+.send-grok { color: #f0f2f5; }
 .active-badge { color: #84c99e; background: rgba(98,198,138,.07); border-radius: 999px; padding: 5px 8px; font-size: 8px; }
 .library-empty { grid-column: 1 / -1; min-height: 180px; border: 1px dashed var(--line); border-radius: 10px; display: grid; place-content: center; text-align: center; color: #697180; }
 .library-empty strong { color: #adb4bf; margin-bottom: 5px; }
@@ -336,6 +349,9 @@ tbody tr:hover { background: rgba(255,255,255,.018); }
 .prompt-tags .difficulty-intermediate { color: #d6ad79; background: rgba(217,154,105,.07); }
 .prompt-tags .difficulty-advanced { color: #b5a0d8; background: rgba(181,160,216,.07); }
 .prompt-rating { display: flex; align-items: center; gap: 7px; margin-top: 7px; color: #697180; font-size: 8px; }
+.prompt-example { margin-top: 8px; border-left: 2px solid rgba(255,116,84,.55); background: rgba(255,116,84,.035); border-radius: 0 7px 7px 0; padding: 7px 9px; }
+.prompt-example span { display: block; margin-bottom: 3px; color: #a9afba; font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.prompt-example p { min-height: 0; color: #969daa; font-size: 9px; display: block; -webkit-line-clamp: 2; }
 .rating-stars { display: flex; gap: 1px; }
 .rating-stars button { width: 16px; height: 16px; border: 0; background: transparent; color: #d7a66a; padding: 0; font-size: 12px; line-height: 16px; }
 .modal-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(4,6,9,.72); backdrop-filter: blur(7px); padding: 20px; }
@@ -421,6 +437,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .chat-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .prompt-library { grid-template-columns: 1fr; }
   .prompt-toolbar { grid-template-columns: auto minmax(180px, 1fr) 130px 130px auto; }
+  .pricing-grid { grid-template-columns: 1fr 1fr; }
+  .pricing-card:last-child { grid-column: 1 / -1; min-height: 360px; }
 }
 
 @media (max-width: 980px) {
@@ -438,7 +456,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .metric-grid { grid-template-columns: repeat(2, 1fr); }
   .chart-grid { grid-template-columns: 1fr; }
   .model-panel { height: auto; }
-  .benchmark-layout { grid-template-columns: 1fr; }
   .roadmap-grid { grid-template-columns: 1fr; }
   .prompt-toolbar { grid-template-columns: minmax(180px, 1fr) 130px 130px auto; }
   .prompt-toolbar label { display: none; }
@@ -473,7 +490,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .chart-grid { gap: 8px; }
   .trend-panel { height: 300px; }
   .chart { height: 229px; }
-  .benchmark-layout { gap: 8px; }
   .prompt-fields { grid-template-columns: 1fr; }
   .prompt-editor textarea { height: 220px; }
   .chat-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -484,5 +500,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .prompt-actions { grid-column: 1 / -1; justify-content: flex-end; }
   .roadmap-grid { gap: 8px; }
   .result-cards { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .pricing-card:last-child { grid-column: auto; }
+  .enterprise-strip { align-items: flex-start; gap: 14px; flex-direction: column; }
   .toast { left: 14px; right: 14px; bottom: 78px; text-align: center; }
 }

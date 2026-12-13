@@ -18,6 +18,8 @@ class Prompt(models.Model):
     active = models.BooleanField(default=False)
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default="General")
     difficulty = models.CharField(max_length=20, choices=DIFFICULTY_CHOICES, default="Intermediate")
+    example_input = models.TextField(blank=True)
+    example_output = models.TextField(blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
