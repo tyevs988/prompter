@@ -12,6 +12,31 @@ python3 manage.py runserver 0.0.0.0:4173
 
 Open http://localhost:4173.
 
+## Docker
+
+Build and start the production-style container:
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:4173. Prompt data is stored in the `promptforge-data` Docker volume.
+
+Stop the container without deleting data:
+
+```bash
+docker compose down
+```
+
+Start with custom environment values:
+
+```bash
+cp .env.example .env
+docker compose --env-file .env up --build
+```
+
+The container runs migrations and collects static assets before starting Gunicorn. The health endpoint is available at `http://localhost:4173/health/`.
+
 ## Core workflows
 
 - **Create or reuse prompts:** Browse built-in templates, search by name or instruction, activate a saved version, or create a new version.

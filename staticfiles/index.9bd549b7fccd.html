@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090b0f">
+    <title>PromptForge — Build better AI prompts</title>
+    <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand"><img class="brand-mark" src="/static/logo.svg" alt=""><span>PROMPTFORGE</span><small>STUDIO</small></div>
+      <nav>
+        <button class="nav-item active" data-view="studio"><span class="nav-icon">✦</span>Prompt Studio</button>
+        <button class="nav-item" data-view="prompts"><span class="nav-icon">▦</span>Prompt Library</button>
+        <button class="nav-item" data-view="wizards"><span class="nav-icon">✣</span>Wizards</button>
+        <button class="nav-item" data-view="tutorials"><span class="nav-icon">□</span>Tutorials</button>
+        <button class="nav-item" data-view="handoff"><span class="nav-icon">↗</span>Open in Chat</button>
+        <button class="nav-item" data-view="pricing"><span class="nav-icon">◇</span>Plans & Pricing</button>
+        <button class="nav-item" data-view="roadmap"><span class="nav-icon">◎</span>Roadmap</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="workspace-label">WORKSPACE</div>
+        <button class="workspace-row"><span class="workspace-dot"></span><span>Local workspace</span><span class="chevron">⌄</span></button>
+        <button class="settings-row"><span>⚙</span><span>Settings</span></button>
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div class="header-title">
+          <span class="breadcrumb">PROMPTFORGE</span>
+          <span class="slash">/</span>
+          <strong id="page-title">Overview</strong>
+        </div>
+        <div class="header-actions">
+          <span class="status"><i></i> Saved locally</span>
+          <button class="icon-button" id="theme-button" title="Toggle theme">◐</button>
+          <button class="secondary-button" id="auth-button">Sign in</button>
+          <button class="primary-button" id="new-prompt">＋ New prompt</button>
+        </div>
+      </header>
+
+      <section class="content" id="studio-view">
+        <div class="page-heading">
+          <div><p class="eyebrow">CREATE</p><h1>Prompt Studio</h1></div>
+          <button class="secondary-button" id="clear-studio">Clear</button>
+        </div>
+        <div class="studio-layout">
+          <article class="panel prompt-editor studio-editor">
+            <div class="panel-header"><div><p class="panel-kicker">YOUR IDEA</p><h2>Draft prompt</h2></div><span class="version-badge" id="editor-version">Draft</span></div>
+            <input id="prompt-name" class="prompt-name" value="Untitled prompt" aria-label="Prompt name" placeholder="Prompt name">
+            <div class="prompt-fields">
+              <label>Goal
+                <select id="prompt-goal"><option selected>General assistant</option><option>Writing</option><option>Learning</option><option>Coding</option><option>Analysis</option><option>Planning</option><option>Customer support</option><option>Creative work</option></select>
+              </label>
+              <label>Response style
+                <select id="prompt-style"><option selected>Clear and concise</option><option>Detailed</option><option>Structured</option><option>Conversational</option><option>Formal</option><option>Beginner-friendly</option></select>
+              </label>
+            </div>
+            <div class="prompt-fields prompt-meta-fields">
+              <label>Category<select id="prompt-category"><option>General</option><option>Writing</option><option>Engineering</option><option>Data</option><option>Productivity</option><option>Education</option><option>Support</option><option>Product</option><option>Content</option><option>Research</option></select></label>
+              <label>Difficulty<select id="prompt-difficulty"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></label>
+            </div>
+            <textarea id="prompt-text" spellcheck="true" placeholder="Describe what you want the AI to do..."></textarea>
+            <div class="editor-footer"><span id="char-count">0 characters</span><button class="secondary-button" id="save-prompt">Save prompt</button></div>
+          </article>
+          <aside class="panel coach-panel">
+            <div class="panel-header"><div><p class="panel-kicker">GUIDE</p><h2>Prompt coach</h2></div></div>
+            <div class="coach-list">
+              <label><span>1</span><div><strong>Set the role</strong><p>Tell the AI who it should act as.</p></div></label>
+              <label><span>2</span><div><strong>State the goal</strong><p>Be specific about the task and result.</p></div></label>
+              <label><span>3</span><div><strong>Add context</strong><p>Include audience, constraints, and source material.</p></label>
+              <label><span>4</span><div><strong>Define the format</strong><p>Choose bullets, a table, code, or a polished reply.</p></div></label>
+            </div>
+            <button class="run-button" id="improve-prompt"><span>✦</span> Improve prompt</button>
+          </aside>
+        </div>
+      </section>
+
+      <section class="content hidden" id="prompts-view">
+        <div class="page-heading"><div><p class="eyebrow">LIBRARY</p><h1>Prompt versions</h1></div><button class="primary-button" id="prompt-new">＋ New prompt</button></div>
+        <div class="library-help">
+          <span class="library-help-icon">i</span>
+          <p><strong>How versions work:</strong> <span class="library-current-label">Current</span> is the preferred version of a prompt. “Set as current” switches only this prompt to the selected version.</p>
+        </div>
+        <div class="prompt-toolbar">
+          <label for="prompt-search">Search prompts</label>
+          <input id="prompt-search" type="search" placeholder="Name or instruction..." autocomplete="off">
+          <select id="category-filter" aria-label="Filter by category">
+            <option value="">All categories</option>
+            <option>General</option><option>Writing</option><option>Engineering</option><option>Data</option>
+            <option>Productivity</option><option>Education</option><option>Support</option><option>Product</option>
+            <option>Content</option><option>Research</option>
+          </select>
+          <select id="difficulty-filter" aria-label="Filter by difficulty">
+            <option value="">All levels</option>
+            <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+          </select>
+          <select id="sort-prompts" aria-label="Sort prompts">
+            <option value="name">Name A–Z</option>
+            <option value="rating">Highest rated</option>
+            <option value="newest">Newest</option>
+          </select>
+          <button class="secondary-button" id="favorites-only" type="button" aria-pressed="false">☆ Favorites</button>
+          <span id="prompt-count"></span>
+        </div>
+        <div class="prompt-library" id="prompt-library"></div>
+      </section>
+
+      <section class="content hidden" id="wizards-view">
+        <div class="page-heading"><div><p class="eyebrow">GUIDED BUILDERS</p><h1>Prompt wizards</h1></div></div>
+        <div class="wizard-grid">
+          <button class="wizard-card" data-wizard="prompt">
+            <span class="wizard-number">01</span><span class="wizard-icon">✦</span>
+            <strong>Build a prompt</strong><p>Create a clear, effective prompt for an everyday AI task.</p><span class="wizard-action">Start wizard <b>→</b></span>
+          </button>
+          <button class="wizard-card" data-wizard="system">
+            <span class="wizard-number">02</span><span class="wizard-icon">⌘</span>
+            <strong>Build a system prompt</strong><p>Define an AI's role, rules, boundaries, and response behavior.</p><span class="wizard-action">Start wizard <b>→</b></span>
+          </button>
+          <button class="wizard-card" data-wizard="master">
+            <span class="wizard-number">03</span><span class="wizard-icon">◎</span>
+            <strong>Build a master prompt</strong><p>Combine reusable instructions into a durable prompt framework.</p><span class="wizard-action">Start wizard <b>→</b></span>
+          </button>
+        </div>
+        <article class="panel wizard-builder hidden" id="wizard-builder">
+          <div class="panel-header"><div><p class="panel-kicker" id="wizard-kicker">GUIDED BUILD</p><h2 id="wizard-title">Build a prompt</h2></div><button class="icon-button" id="close-wizard" title="Close wizard">×</button></div>
+          <div class="wizard-form">
+            <label>Prompt name<input id="wizard-name" type="text" placeholder="e.g. Customer email responder"></label>
+            <label>Role or persona<textarea id="wizard-role" rows="2" placeholder="What should the AI act as?"></textarea></label>
+            <label>Goal and task<textarea id="wizard-task" rows="3" placeholder="What must the AI accomplish?"></textarea></label>
+            <label>Context<textarea id="wizard-context" rows="3" placeholder="Audience, source material, constraints, or background"></textarea></label>
+            <label>Rules and boundaries<textarea id="wizard-rules" rows="3" placeholder="What it must or must not do"></textarea></label>
+            <label>Desired output<textarea id="wizard-output" rows="3" placeholder="Format, length, tone, sections, or examples"></textarea></label>
+          </div>
+          <div class="wizard-footer"><span id="wizard-progress">Step 1 of 1 · Review and generate</span><button class="primary-button" id="generate-wizard">Generate prompt</button></div>
+        </article>
+      </section>
+
+      <section class="content hidden" id="tutorials-view">
+        <div class="page-heading"><div><p class="eyebrow">LEARN</p><h1>Prompt tutorials</h1></div></div>
+        <div class="tutorial-grid">
+          <article class="tutorial-card"><span class="tutorial-tag">BEGINNER · 3 MIN</span><h2>Your first useful prompt</h2><p>Move from a vague request to a precise instruction using role, task, context, and format.</p><button class="text-button" data-tutorial="first">Read tutorial <span>→</span></button></article>
+          <article class="tutorial-card"><span class="tutorial-tag">ESSENTIAL · 5 MIN</span><h2>Writing a system prompt</h2><p>Set durable behavior, define boundaries, and keep an AI assistant consistent.</p><button class="text-button" data-tutorial="system">Read tutorial <span>→</span></button></article>
+          <article class="tutorial-card"><span class="tutorial-tag">ADVANCED · 7 MIN</span><h2>Building a master prompt</h2><p>Create a reusable prompt framework with variables, stages, guardrails, and examples.</p><button class="text-button" data-tutorial="master">Read tutorial <span>→</span></button></article>
+        </div>
+        <article class="panel tutorial-reader hidden" id="tutorial-reader">
+          <div class="panel-header"><div><p class="panel-kicker">TUTORIAL</p><h2 id="tutorial-title"></h2></div><button class="icon-button" id="close-tutorial" title="Close tutorial">×</button></div>
+          <div class="tutorial-body" id="tutorial-body"></div>
+        </article>
+      </section>
+
+      <section class="content hidden" id="pricing-view">
+        <div class="pricing-hero">
+          <p class="eyebrow">SIMPLE PRICING</p>
+          <h1>Start free. Upgrade when your prompts matter.</h1>
+          <p>Choose the plan that fits how you create, save, and share AI instructions.</p>
+        </div>
+        <div class="pricing-grid">
+          <article class="pricing-card">
+            <p class="plan-name">Free</p>
+            <div class="plan-price">$0<span>/month</span></div>
+            <p class="plan-description">For learning and building your first prompts.</p>
+            <button class="secondary-button plan-button" data-plan="free">Current plan</button>
+            <ul><li>Prompt Studio</li><li>Basic prompt library</li><li>Community tutorials</li><li>AI chat handoff</li></ul>
+          </article>
+          <article class="pricing-card featured">
+            <span class="popular-badge">Most popular</span>
+            <p class="plan-name">Pro</p>
+            <div class="plan-price">$16<span>/month</span></div>
+            <p class="plan-description">For creators who build prompts every day.</p>
+            <button class="primary-button plan-button" data-plan="pro">Upgrade to Pro</button>
+            <ul><li>Unlimited saved prompts</li><li>System and master wizards</li><li>Cloud sync and history</li><li>Prompt ratings and exports</li></ul>
+          </article>
+          <article class="pricing-card">
+            <p class="plan-name">Team</p>
+            <div class="plan-price">$36<span>/user/month</span></div>
+            <p class="plan-description">For teams that need a shared prompt system.</p>
+            <button class="secondary-button plan-button" data-plan="team">Choose Team</button>
+            <ul><li>Shared prompt libraries</li><li>Approval and review</li><li>Team roles and permissions</li><li>Usage reporting</li></ul>
+          </article>
+        </div>
+        <article class="enterprise-strip">
+          <div><p class="eyebrow">ENTERPRISE</p><h2>Need private hosting or custom governance?</h2></div>
+          <a class="secondary-button" href="mailto:hello@promptforge.app">Talk to us</a>
+        </article>
+      </section>
+
+      <section class="content hidden" id="handoff-view">
+        <div class="page-heading"><div><p class="eyebrow">CONTINUE</p><h1>Open in an AI chat</h1></div></div>
+        <article class="panel chat-panel">
+          <div class="panel-header"><div><p class="panel-kicker">SEND PROMPT</p><h2>Choose a chat</h2></div><span class="chat-panel-note">Opens in a new tab</span></div>
+          <div class="chat-links" id="chat-links"></div>
+        </article>
+      </section>
+
+      <section class="content hidden" id="roadmap-view">
+        <div class="page-heading">
+          <div><p class="eyebrow">DIRECTION</p><h1>Product roadmap</h1></div>
+          <span class="roadmap-status">Community preview</span>
+        </div>
+        <div class="roadmap-grid">
+          <article class="roadmap-column">
+            <div class="roadmap-heading"><span class="roadmap-dot now"></span><div><p>NOW</p><strong>Available</strong></div></div>
+            <div class="roadmap-item"><span>01</span><div><strong>Local prompt library</strong><p>Search, version, activate, and reuse practical prompt templates.</p></div></div>
+            <div class="roadmap-item"><span>02</span><div><strong>Prompt templates</strong><p>Discover practical templates for writing, learning, work, and creative tasks.</p></div></div>
+            <div class="roadmap-item"><span>03</span><div><strong>Chat handoff</strong><p>Send any prompt directly into popular AI chat interfaces.</p></div></div>
+          </article>
+          <article class="roadmap-column">
+            <div class="roadmap-heading"><span class="roadmap-dot next"></span><div><p>NEXT</p><strong>Under consideration</strong></div></div>
+            <div class="roadmap-item"><span>04</span><div><strong>AI-assisted prompt review</strong><p>Analyze clarity, missing context, constraints, and expected output.</p></div></div>
+            <div class="roadmap-item"><span>05</span><div><strong>Template marketplace</strong><p>Buy and sell polished prompt collections for specialist workflows.</p></div></div>
+            <div class="roadmap-item"><span>06</span><div><strong>Cloud prompt sync</strong><p>Keep prompt versions synchronized across devices and team members.</p></div></div>
+          </article>
+          <article class="roadmap-column">
+            <div class="roadmap-heading"><span class="roadmap-dot later"></span><div><p>LATER</p><strong>Future exploration</strong></div></div>
+            <div class="roadmap-item"><span>07</span><div><strong>Team workspaces</strong><p>Share approved prompts and review runs with teammates.</p></div></div>
+            <div class="roadmap-item"><span>08</span><div><strong>Prompt analytics</strong><p>Measure reuse, ratings, exports, and conversion across prompt packs.</p></div></div>
+            <div class="roadmap-item"><span>09</span><div><strong>Enterprise controls</strong><p>Centralize privacy, SSO, approval policies, and audit history.</p></div></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal-backdrop hidden" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+      <div class="preview-modal">
+        <button class="modal-close" id="preview-close" aria-label="Close preview">×</button>
+        <p class="eyebrow" id="preview-meta">PROMPT PREVIEW</p>
+        <h2 id="preview-title">Prompt preview</h2>
+        <div class="preview-section"><span>Prompt</span><pre id="preview-text"></pre></div>
+        <div class="preview-examples">
+          <div><span>Example input</span><p id="preview-input"></p></div>
+          <div><span>Example output</span><p id="preview-output"></p></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div class="auth-modal">
+        <button class="modal-close" id="auth-close" aria-label="Close">×</button>
+        <p class="eyebrow">LOCAL ACCOUNT</p>
+        <h2 id="auth-title">Sign in to PromptForge</h2>
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-auth-mode="login">Sign in</button>
+          <button class="auth-tab" data-auth-mode="register">Create account</button>
+        </div>
+        <form id="auth-form">
+          <label class="auth-name hidden">Name<input name="name" type="text" autocomplete="name" maxlength="80"></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+          <button class="run-button" type="submit" id="auth-submit">Sign in</button>
+        </form>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
