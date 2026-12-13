@@ -1,0 +1,14 @@
+{
+  "name": "hellfire",
+  "version": "2.3.0",
+  "private": true,
+  "description": "HELLFIRE local prompt evaluation workspace",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f2ed">
+    <title>HELLFIRE — Prompt Evaluation</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">H</span><span>HELLFIRE</span><small>v2.3</small></div>
+      <nav>
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span>Overview</button>
+        <button class="nav-item" data-view="benchmarks"><span class="nav-icon">↗</span>Benchmarks</button>
+        <button class="nav-item" data-view="prompts"><span class="nav-icon">✦</span>Prompts</button>
+        <button class="nav-item" data-view="history"><span class="nav-icon">◷</span>History</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="workspace-label">WORKSPACE</div>
+        <button class="workspace-row"><span class="workspace-dot"></span><span>Local workspace</span><span class="chevron">⌄</span></button>
+        <button class="settings-row"><span>⚙</span><span>Settings</span></button>
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div class="header-title">
+          <span class="breadcrumb">HELLFIRE</span>
+          <span class="slash">/</span>
+          <strong id="page-title">Overview</strong>
+        </div>
+        <div class="header-actions">
+          <span class="status"><i></i> Local</span>
+          <button class="icon-button" id="theme-button" title="Toggle theme">◐</button>
+          <button class="primary-button" id="new-benchmark">＋ New benchmark</button>
+        </div>
+      </header>
+
+      <section class="content" id="overview-view">
+        <div class="page-heading">
+          <div><p class="eyebrow">DASHBOARD</p><h1>Evaluation overview</h1></div>
+          <button class="secondary-button" id="refresh-button">↻ Refresh</button>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card"><div class="metric-label">AVG SCORE <span class="trend up">↗ 4.3%</span></div><div class="metric-value" id="metric-score">91.4</div><div class="metric-foot">Across 24 test cases</div></article>
+          <article class="metric-card"><div class="metric-label">PASS RATE <span class="trend up">↗ 2.1%</span></div><div class="metric-value" id="metric-pass">91.5<span>%</span></div><div class="metric-foot">22 of 24 passing</div></article>
+          <article class="metric-card"><div class="metric-label">AVG LATENCY</div><div class="metric-value" id="metric-latency">1.84<span>s</span></div><div class="metric-foot">Last benchmark run</div></article>
+          <article class="metric-card"><div class="metric-label">TOTAL RUNS</div><div class="metric-value" id="metric-runs">3</div><div class="metric-foot">Persistent history</div></article>
+        </div>
+
+        <div class="chart-grid">
+          <article class="panel trend-panel">
+            <div class="panel-header"><div><p class="panel-kicker">PERFORMANCE</p><h2>Score trend</h2></div><select id="score-range"><option>Last 30 days</option><option>Last 7 days</option></select></div>
+            <div id="score-chart" class="chart"></div>
+          </article>
+          <article class="panel model-panel">
+            <div class="panel-header"><div><p class="panel-kicker">COMPARISON</p><h2>Model scores</h2></div></div>
+            <div id="model-chart" class="model-chart"></div>
+          </article>
+        </div>
+
+        <article class="panel recent-panel">
+          <div class="panel-header"><div><p class="panel-kicker">ACTIVITY</p><h2>Recent evaluations</h2></div><button class="text-button" data-view-link="history">View all <span>→</span></button></div>
+          <div class="table-wrap"><table><thead><tr><th>Prompt</th><th>Models</th><th>Score</th><th>Latency</th><th>Created</th><th></th></tr></thead><tbody id="recent-table"></tbody></table></div>
+        </article>
+      </section>
+
+      <section class="content hidden" id="benchmarks-view">
+        <div class="page-heading"><div><p class="eyebrow">WORKSPACE</p><h1>New benchmark</h1></div></div>
+        <div class="benchmark-layout">
+          <article class="panel prompt-editor">
+            <div class="panel-header"><div><p class="panel-kicker">PROMPT</p><h2>System instructions</h2></div><span class="version-badge" id="editor-version">v2</span></div>
+            <input id="prompt-name" class="prompt-name" value="Support triage" aria-label="Prompt name">
+            <textarea id="prompt-text" spellcheck="true">You are a support triage specialist. Classify urgency as low, medium, or high. Explain the decision in one sentence and provide a concrete next action.</textarea>
+            <div class="editor-footer"><span id="char-count">198 characters</span><button class="secondary-button" id="save-prompt">Save version</button></div>
+          </article>
+          <article class="panel models-panel">
+            <div class="panel-header"><div><p class="panel-kicker">MODELS</p><h2>Benchmark models</h2></div><span class="model-count" id="model-count">4 selected</span></div>
+            <div id="model-selector" class="model-selector"></div>
+            <div class="test-count"><label for="test-count">Test cases</label><input id="test-count" type="number" min="1" max="100" value="24"></div>
+            <button class="run-button" id="run-benchmark"><span>▶</span> Run benchmark</button>
+          </article>
+        </div>
+        <article class="panel hidden" id="run-results">
+          <div class="panel-header"><div><p class="panel-kicker">LATEST RESULT</p><h2>Benchmark results</h2></div><span class="complete-badge">Completed</span></div>
+          <div id="result-cards" class="result-cards"></div>
+        </article>
+      </section>
+
+      <section class="content hidden" id="prompts-view">
+        <div class="page-heading"><div><p class="eyebrow">LIBRARY</p><h1>Prompt versions</h1></div><button class="primary-button" id="prompt-new">＋ New prompt</button></div>
+        <div class="prompt-library" id="prompt-library"></div>
+      </section>
+
+      <section class="content hidden" id="history-view">
+        <div class="page-heading"><div><p class="eyebrow">ARCHIVE</p><h1>Evaluation history</h1></div></div>
+        <article class="panel">
+          <div class="panel-header"><div><p class="panel-kicker">ALL RUNS</p><h2>Persistent evaluations</h2></div></div>
+          <div class="table-wrap"><table><thead><tr><th>Prompt</th><th>Models</th><th>Test cases</th><th>Score</th><th>Latency</th><th>Created</th><th></th></tr></thead><tbody id="history-table"></tbody></table></div>
+        </article>
+      </section>
+    </main>
+
+    <div class="toast" id="toast"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

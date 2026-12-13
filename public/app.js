@@ -1,0 +1,236 @@
+const state = {
+  data: null,
+  selectedModels: new Set(["gpt-4.1", "claude-3.7", "gemini-2.5", "llama-4"])
+};
+
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+
+async function api(path, options = {}) {
+  const response = await fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || "Request failed");
+  return body;
+}
+
+function modelById(id) {
+  return state.data.models.find(model => model.id === id);
+}
+
+function escapeHtml(value) {
+  const div = document.createElement("div");
+  div.textContent = value;
+  return div.innerHTML;
+}
+
+function relativeDate(value) {
+  const date = new Date(value);
+  const diff = Date.now() - date.getTime();
+  if (diff < 86400000) return "Today";
+  const days = Math.floor(diff / 86400000);
+  if (days === 1) return "Yesterday";
+  if (days < 7) return `${days} days ago`;
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function initials(name) {
+  return name.split(/[\s-]/).map(part => part[0]).join("").slice(0, 2).toUpperCase();
+}
+
+function showToast(message) {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+function renderModelSelector() {
+  $("#model-selector").innerHTML = state.data.models.map(model => `
+    <div class="model-option ${state.selectedModels.has(model.id) ? "selected" : ""}" data-model="${model.id}">
+      <div class="model-checkbox">${state.selectedModels.has(model.id) ? "✓" : ""}</div>
+      <div class="provider-logo" style="background:${model.color}">${initials(model.name)}</div>
+      <div class="model-meta"><strong>${escapeHtml(model.name)}</strong><small>${escapeHtml(model.provider)}</small></div>
+    </div>`).join("");
+  $("#model-count").textContent = `${state.selectedModels.size} selected`;
+  $$(".model-option").forEach(option => option.addEventListener("click", () => {
+    const id = option.dataset.model;
+    state.selectedModels.has(id) ? state.selectedModels.delete(id) : state.selectedModels.add(id);
+    renderModelSelector();
+  }));
+}
+
+function renderScoreChart() {
+  const evals = [...state.data.evaluations].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)).slice(-8);
+  if (!evals.length) { $("#score-chart").innerHTML = "<p>No evaluation data</p>"; return; }
+  const width = 620, height = 210, left = 38, right = 12, top = 14, bottom = 28;
+  const plotW = width - left - right, plotH = height - top - bottom;
+  const min = Math.max(0, Math.floor(Math.min(...evals.map(e => e.avgScore)) / 10) * 10 - 10);
+  const max = 100;
+  const points = evals.map((evaluation, index) => {
+    const x = left + (evals.length === 1 ? plotW / 2 : index * plotW / (evals.length - 1));
+    const y = top + (max - evaluation.avgScore) / (max - min) * plotH;
+    return [x, y];
+  });
+  const line = points.map((point, index) => `${index ? "L" : "M"}${point[0]},${point[1]}`).join(" ");
+  const area = `${line} L${points.at(-1)[0]},${top + plotH} L${points[0][0]},${top + plotH} Z`;
+  const grid = [100, 90, 80, 70].map(value => {
+    const y = top + (max - value) / (max - min) * plotH;
+    return `<line x1="${left}" y1="${y}" x2="${width-right}" y2="${y}" stroke="#e8e7e1" stroke-width="1"/><text x="6" y="${y+3}" fill="#a1a398" font-size="9">${value}</text>`;
+  }).join("");
+  const dots = points.map((point, index) => `<circle cx="${point[0]}" cy="${point[1]}" r="3.5" fill="#fbfaf7" stroke="#ff6541" stroke-width="2"><title>${evals[index].avgScore}%</title></circle>`).join("");
+  $("#score-chart").innerHTML = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">${grid}<path d="${area}" fill="#ff6844" opacity=".08"/><path d="${line}" fill="none" stroke="#ff6541" stroke-width="2"/>${dots}</svg>`;
+}
+
+function renderModelChart() {
+  const latest = state.data.evaluations[0];
+  if (!latest) return;
+  $("#model-chart").innerHTML = latest.results.map(result => {
+    const model = modelById(result.modelId);
+    return `<div class="bar-row"><span class="bar-name">${escapeHtml(model?.name || result.modelId)}</span><div class="bar-track"><div class="bar-fill" style="width:${result.score}%;background:${model?.color || "#777"}"></div></div><span class="bar-score">${result.score}</span></div>`;
+  }).join("");
+}
+
+function renderMetrics() {
+  const evals = state.data.evaluations;
+  $("#metric-runs").textContent = evals.length;
+  if (!evals.length) return;
+  const latest = evals[0];
+  $("#metric-score").textContent = latest.avgScore;
+  const passRate = latest.results.length ? latest.results.reduce((sum, result) => sum + result.passRate, 0) / latest.results.length : 0;
+  $("#metric-pass").innerHTML = `${passRate.toFixed(1)}<span>%</span>`;
+  $("#metric-latency").innerHTML = `${(latest.avgLatency / 1000).toFixed(2)}<span>s</span>`;
+}
+
+function rowHtml(evaluation, full = false) {
+  const models = evaluation.results.map(result => {
+    const model = modelById(result.modelId);
+    return `<span class="model-pill" title="${escapeHtml(model?.name || result.modelId)}" style="background:${model?.color || "#777"}">${initials(model?.name || result.modelId)}</span>`;
+  }).join("");
+  return `<tr>
+    <td><div class="prompt-cell">${escapeHtml(evaluation.promptName)}<small>Version ${evaluation.promptVersion}</small></div></td>
+    <td><div class="model-pills">${models}</div></td>
+    ${full ? `<td>${evaluation.testCount}</td>` : ""}
+    <td class="score-cell">${evaluation.avgScore}%</td>
+    <td>${(evaluation.avgLatency / 1000).toFixed(2)}s</td>
+    ${full ? `<td>${relativeDate(evaluation.createdAt)}</td>` : `<td>${relativeDate(evaluation.createdAt)}</td>`}
+    <td><button class="delete-button" data-delete="${evaluation.id}" title="Delete evaluation">×</button></td>
+  </tr>`;
+}
+
+function renderTables() {
+  const evals = state.data.evaluations;
+  $("#recent-table").innerHTML = evals.slice(0, 4).map(evaluation => rowHtml(evaluation)).join("");
+  $("#history-table").innerHTML = evals.map(evaluation => rowHtml(evaluation, true)).join("");
+  $$("[data-delete]").forEach(button => button.addEventListener("click", async () => {
+    if (!confirm("Delete this evaluation?")) return;
+    await api(`/api/evaluations/${encodeURIComponent(button.dataset.delete)}`, { method: "DELETE" });
+    await load();
+    showToast("Evaluation deleted");
+  }));
+}
+
+function renderPrompts() {
+  $("#prompt-library").innerHTML = state.data.prompts.map(prompt => `
+    <article class="prompt-card">
+      <div class="prompt-version-icon">v${prompt.version}</div>
+      <div><strong>${escapeHtml(prompt.name)} <span class="active-badge">${prompt.active ? "Active" : `Version ${prompt.version}`}</span></strong><p>${escapeHtml(prompt.text)}</p></div>
+      <div class="prompt-actions">${prompt.active ? "" : `<button class="secondary-button" data-activate="${prompt.id}">Activate</button>`}<button class="secondary-button" data-use="${prompt.id}">Use prompt</button></div>
+    </article>`).join("");
+  $$("[data-activate]").forEach(button => button.addEventListener("click", async () => {
+    await api(`/api/prompts/${encodeURIComponent(button.dataset.activate)}`, { method: "POST" });
+    await load();
+    showToast("Prompt activated");
+  }));
+  $$("[data-use]").forEach(button => button.addEventListener("click", () => {
+    const prompt = state.data.prompts.find(item => item.id === button.dataset.use);
+    $("#prompt-name").value = prompt.name;
+    $("#prompt-text").value = prompt.text;
+    $("#editor-version").textContent = `v${prompt.version}`;
+    switchView("benchmarks");
+  }));
+}
+
+function renderAll() {
+  renderMetrics();
+  renderScoreChart();
+  renderModelChart();
+  renderTables();
+  renderPrompts();
+  renderModelSelector();
+}
+
+async function load() {
+  state.data = await api("/api/state");
+  renderAll();
+}
+
+function switchView(view) {
+  $$(".content").forEach(section => section.classList.add("hidden"));
+  $(`#${view}-view`).classList.remove("hidden");
+  $$(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.view === view));
+  $("#page-title").textContent = view[0].toUpperCase() + view.slice(1);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$$(".nav-item").forEach(item => item.addEventListener("click", () => switchView(item.dataset.view)));
+$$("[data-view-link]").forEach(button => button.addEventListener("click", () => switchView(button.dataset.viewLink)));
+$("#new-benchmark").addEventListener("click", () => switchView("benchmarks"));
+$("#prompt-new").addEventListener("click", () => switchView("benchmarks"));
+
+$("#prompt-text").addEventListener("input", event => {
+  $("#char-count").textContent = `${event.target.value.length} characters`;
+});
+
+$("#save-prompt").addEventListener("click", async () => {
+  const name = $("#prompt-name").value.trim();
+  const text = $("#prompt-text").value.trim();
+  if (!name || !text) return showToast("Name and prompt text are required");
+  const prompt = await api("/api/prompts", { method: "POST", body: JSON.stringify({ name, text }) });
+  $("#editor-version").textContent = `v${prompt.version}`;
+  await load();
+  showToast(`Saved ${prompt.name} v${prompt.version}`);
+});
+
+$("#run-benchmark").addEventListener("click", async () => {
+  if (!state.selectedModels.size) return showToast("Select at least one model");
+  const button = $("#run-benchmark");
+  button.disabled = true;
+  button.innerHTML = "<span>◌</span> Running...";
+  try {
+    const evaluation = await api("/api/evaluate", {
+      method: "POST",
+      body: JSON.stringify({
+        promptName: $("#prompt-name").value.trim() || "Untitled prompt",
+        promptText: $("#prompt-text").value.trim(),
+        promptId: null,
+        promptVersion: Number($("#editor-version").textContent.replace("v", "")),
+        testCount: Number($("#test-count").value),
+        modelIds: [...state.selectedModels]
+      })
+    });
+    await load();
+    $("#run-results").classList.remove("hidden");
+    $("#result-cards").innerHTML = evaluation.results.map(result => {
+      const model = modelById(result.modelId);
+      return `<article class="result-card"><h3>${escapeHtml(model.name)}</h3><div class="big">${result.score}%</div><dl><div><dt>Latency</dt><dd>${(result.latency / 1000).toFixed(2)}s</dd></div><div><dt>Pass rate</dt><dd>${result.passRate}%</dd></div></dl></article>`;
+    }).join("");
+    showToast("Benchmark completed");
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    button.disabled = false;
+    button.innerHTML = "<span>▶</span> Run benchmark";
+  }
+});
+
+$("#refresh-button").addEventListener("click", async () => {
+  await load();
+  showToast("Data refreshed");
+});
+
+$("#theme-button").addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+});
+
+load().catch(error => showToast(error.message));
