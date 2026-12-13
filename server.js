@@ -11,7 +11,7 @@ const DATA_FILE = process.env.HELLFIRE_DATA_FILE
   ? path.resolve(process.env.HELLFIRE_DATA_FILE)
   : path.join(DATA_DIR, "hellfire.json");
 
-fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
 
 const models = [
   { id: "gpt-4.1", name: "GPT-4.1", provider: "OpenAI", color: "#ff6b35" },
@@ -146,9 +146,10 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === "/api/prompts" && req.method === "POST") {
       const body = await readJson(req);
-      const name = String(body.name || "Untitled prompt").trim();
+      const name = String(body.name || "Untitled prompt").trim().slice(0, 200);
       const text = String(body.text || "").trim();
       if (!name || !text) return send(res, 400, { error: "Name and prompt text are required." });
+      if (text.length > 100_000) return send(res, 400, { error: "Prompt text must be 100,000 characters or fewer." });
       const sameName = state.prompts.filter(prompt => prompt.name === name);
       const version = sameName.length ? Math.max(...sameName.map(prompt => prompt.version)) + 1 : 1;
       state.prompts.forEach(prompt => { if (prompt.name === name) prompt.active = false; });
