@@ -227,6 +227,7 @@ $("#run-benchmark").addEventListener("click", async () => {
       const model = modelById(result.modelId);
       return `<article class="result-card"><h3>${escapeHtml(model.name)}</h3><div class="big">${result.score}%</div><dl><div><dt>Latency</dt><dd>${(result.latency / 1000).toFixed(2)}s</dd></div><div><dt>Pass rate</dt><dd>${result.passRate}%</dd></div></dl></article>`;
     }).join("");
+    $("#run-results").scrollIntoView({ behavior: "smooth", block: "nearest" });
     showToast("Benchmark completed");
   } catch (error) {
     showToast(error.message);
