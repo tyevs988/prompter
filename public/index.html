@@ -103,6 +103,7 @@
             <option value="rating">Highest rated</option>
             <option value="newest">Newest</option>
           </select>
+          <button class="secondary-button" id="favorites-only" type="button" aria-pressed="false">☆ Favorites</button>
           <span id="prompt-count"></span>
         </div>
         <div class="prompt-library" id="prompt-library"></div>
@@ -223,6 +224,18 @@
       </section>
     </main>
 
+    <div class="modal-backdrop hidden" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+      <div class="preview-modal">
+        <button class="modal-close" id="preview-close" aria-label="Close preview">×</button>
+        <p class="eyebrow" id="preview-meta">PROMPT PREVIEW</p>
+        <h2 id="preview-title">Prompt preview</h2>
+        <div class="preview-section"><span>Prompt</span><pre id="preview-text"></pre></div>
+        <div class="preview-examples">
+          <div><span>Example input</span><p id="preview-input"></p></div>
+          <div><span>Example output</span><p id="preview-output"></p></div>
+        </div>
+      </div>
+    </div>
     <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
       <div class="auth-modal">
         <button class="modal-close" id="auth-close" aria-label="Close">×</button>

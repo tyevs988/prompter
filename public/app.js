@@ -242,6 +242,16 @@ async function load() {
 $("#prompt-search")?.addEventListener("input", renderPrompts);
 $("#category-filter")?.addEventListener("change", renderPrompts);
 $("#difficulty-filter")?.addEventListener("change", renderPrompts);
+$("#sort-prompts")?.addEventListener("change", renderPrompts);
+$("#favorites-only")?.addEventListener("click", event => {
+  event.currentTarget.classList.toggle("active");
+  event.currentTarget.setAttribute("aria-pressed", event.currentTarget.classList.contains("active") ? "true" : "false");
+  renderPrompts();
+});
+$("#preview-close")?.addEventListener("click", () => $("#preview-modal").classList.add("hidden"));
+$("#preview-modal")?.addEventListener("click", event => {
+  if (event.target === $("#preview-modal")) $("#preview-modal").classList.add("hidden");
+});
 $("#prompt-text")?.addEventListener("input", event => {
   $("#char-count").textContent = `${event.target.value.length} characters`;
   renderChatLinks();
