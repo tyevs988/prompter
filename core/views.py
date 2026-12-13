@@ -6,7 +6,7 @@ from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.db.models import Avg, Count
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
-from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
 from .models import Prompt, PromptRating, Subscription
@@ -333,3 +333,55 @@ def checkout(request):
         return JsonResponse({"configured": True, "checkoutUrl": session.url})
     except Exception:
         return JsonResponse({"configured": True, "error": "Unable to start checkout. Please try again or contact support."}, status=502)
+
+
+@csrf_exempt
+@require_http_methods(["POST"])
+def stripe_webhook(request):
+    webhook_secret = os.environ.get("STRIPE_WEBHOOK_SECRET")
+    if not webhook_secret:
+        return HttpResponse("Webhook is not configured.", status=503)
+    signature = request.headers.get("Stripe-Signature", "")
+    try:
+        import stripe
+        event = stripe.Webhook.construct_event(request.body, signature, webhook_secret)
+    except Exception:
+        return HttpResponse("Invalid webhook.", status=400)
+
+    event_type = event["type"]
+    event_object = event["data"]["object"]
+
+    if event_type == "checkout.session.completed":
+        customer_id = event_object.get("customer")
+        subscription_id = event_object.get("subscription")
+        plan = (event_object.get("metadata") or {}).get("plan", "pro")
+        subscription = Subscription.objects.filter(stripe_customer_id=customer_id).first()
+        if subscription:
+            subscription.plan = plan if plan in {"pro", "team"} else "pro"
+            subscription.status = "active"
+            subscription.stripe_subscription_id = subscription_id or subscription.stripe_subscription_id
+            subscription.save(update_fields=["plan", "status", "stripe_subscription_id"])
+
+    if event_type in {"customer.subscription.updated", "customer.subscription.deleted"}:
+        subscription_id = event_object.get("id")
+        customer_id = event_object.get("customer")
+        subscription = (
+            Subscription.objects.filter(stripe_subscription_id=subscription_id).first()
+            or Subscription.objects.filter(stripe_customer_id=customer_id).first()
+        )
+        if subscription:
+            status = event_object.get("status")
+            subscription.status = {
+                "active": "active",
+                "trialing": "active",
+                "past_due": "past_due",
+                "canceled": "canceled",
+                "incomplete": "inactive",
+                "incomplete_expired": "inactive",
+                "unpaid": "past_due",
+            }.get(status, "inactive")
+            if event_object.get("metadata", {}).get("plan") in {"pro", "team"}:
+                subscription.plan = event_object["metadata"]["plan"]
+            subscription.save(update_fields=["plan", "status"])
+
+    return HttpResponse("OK")

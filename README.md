@@ -42,6 +42,7 @@ Set the following environment variables to enable subscription checkout:
 STRIPE_SECRET_KEY=sk_test_or_live_key
 STRIPE_PRO_PRICE_ID=price_pro
 STRIPE_TEAM_PRICE_ID=price_team
+STRIPE_WEBHOOK_SECRET=whsec_webhook_secret
 ```
 
 The checkout endpoint requires an account and creates a Stripe customer on first upgrade. Configure matching success, cancellation, and webhook handling before taking production payments.

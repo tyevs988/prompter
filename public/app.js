@@ -3,9 +3,19 @@ const state = { data: null, user: null };
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 
+function csrfToken() {
+  const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]*)/);
+  return match ? decodeURIComponent(match[1]) : "";
+}
+
 async function api(path, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  const headers = { "Content-Type": "application/json" };
+  if (!["GET", "HEAD", "OPTIONS", "TRACE"].includes(method)) {
+    headers["X-CSRFToken"] = csrfToken();
+  }
   const response = await fetch(path, {
-    headers: { "Content-Type": "application/json" },
+    headers,
     ...options
   });
   const body = await response.json();
@@ -118,7 +128,7 @@ function renderPrompts() {
     <article class="prompt-card">
       <div class="prompt-version-icon">v${prompt.version}</div>
       <div>
-        <strong>${escapeHtml(prompt.name)} <span class="active-badge">${prompt.active ? "Active" : `v${prompt.version}`}</span></strong>
+        <strong>${escapeHtml(prompt.name)} <span class="active-badge">${prompt.active ? "Current" : `v${prompt.version}`}</span></strong>
         <div class="prompt-tags"><span>${escapeHtml(prompt.category || "General")}</span><span class="difficulty-${(prompt.difficulty || "Intermediate").toLowerCase()}">${escapeHtml(prompt.difficulty || "Intermediate")}</span></div>
         <p>${escapeHtml(prompt.text)}</p>
         ${prompt.exampleInput ? `<div class="prompt-example"><span>Example input</span><p>${escapeHtml(prompt.exampleInput)}</p></div>` : ""}
@@ -128,8 +138,8 @@ function renderPrompts() {
         </div>
       </div>
       <div class="prompt-actions">
-        ${prompt.active ? "" : `<button class="secondary-button" data-activate="${prompt.id}">Activate</button>`}
-        <button class="secondary-button" data-use="${prompt.id}">Use</button>
+        ${prompt.active ? "" : `<button class="secondary-button" data-activate="${prompt.id}" title="Make this version the preferred version">Set as current</button>`}
+        <button class="secondary-button" data-use="${prompt.id}" title="Open this version in Prompt Studio">Open in studio</button>
       </div>
       <div class="prompt-send-actions" aria-label="Send prompt to an AI chat">
         <span>Send to</span>
@@ -143,7 +153,7 @@ function renderPrompts() {
   $$("[data-activate]").forEach(button => button.addEventListener("click", async () => {
     await api(`/api/prompts/${encodeURIComponent(button.dataset.activate)}`, { method: "POST" });
     await load();
-    showToast("Prompt activated");
+    showToast("This version is now current");
   }));
 
   $$("[data-use]").forEach(button => button.addEventListener("click", () => {

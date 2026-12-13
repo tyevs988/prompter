@@ -317,6 +317,11 @@ tbody tr:hover { background: rgba(255,255,255,.018); }
 .prompt-toolbar label { color: #969daa; font-size: 10px; font-weight: 700; padding: 0 5px; }
 .prompt-toolbar input, .prompt-toolbar select { height: 36px; border: 1px solid var(--line); border-radius: 7px; background: #0c0f14; color: #c2c7d0; padding: 0 10px; }
 .prompt-toolbar span { justify-self: end; color: #697180; font-size: 9px; padding-right: 4px; }
+.library-help { min-height: 48px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); display: flex; align-items: center; gap: 10px; padding: 9px 12px; }
+.library-help-icon { width: 22px; height: 22px; flex: 0 0 22px; border: 1px solid rgba(255,116,84,.35); border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: var(--accent-soft); font-family: Georgia, serif; font-size: 11px; }
+.library-help p { margin: 0; color: #969daa; font-size: 10px; line-height: 1.5; }
+.library-help strong { color: #c9ced6; }
+.library-current-label { display: inline-block; color: #84c99e; background: rgba(98,198,138,.07); border-radius: 999px; padding: 2px 7px; margin: 0 2px; }
 .prompt-library { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .prompt-card { min-height: 112px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 11px; transition: .17s ease; }
 .prompt-card:hover { border-color: #383f4b; transform: translateY(-1px); box-shadow: 0 12px 28px rgba(0,0,0,.12); }
@@ -474,7 +479,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     border-top: 1px solid var(--line);
   }
   .brand, .sidebar-bottom { display: none; }
-  nav { height: 64px; display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 8px; }
+  nav { height: 64px; display: grid; grid-template-columns: repeat(7, 1fr); padding: 7px 6px; }
   .nav-item { height: 50px; margin: 0; border-radius: 8px; }
   .nav-item.active::before { left: 50%; top: 0; width: 20px; height: 2px; transform: translateX(-50%); }
   main { margin-left: 0; padding-bottom: 64px; }
