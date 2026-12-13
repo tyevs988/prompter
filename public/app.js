@@ -169,16 +169,27 @@ function renderTables() {
 
 function renderPrompts() {
   const search = $("#prompt-search")?.value.trim().toLowerCase() || "";
-  const prompts = state.data.prompts.filter(prompt =>
-    !search ||
-    prompt.name.toLowerCase().includes(search) ||
-    prompt.text.toLowerCase().includes(search)
-  );
+  const category = $("#category-filter")?.value || "";
+  const difficulty = $("#difficulty-filter")?.value || "";
+  const prompts = state.data.prompts.filter(prompt => {
+    const matchesSearch = !search || prompt.name.toLowerCase().includes(search) || prompt.text.toLowerCase().includes(search);
+    const matchesCategory = !category || prompt.category === category;
+    const matchesDifficulty = !difficulty || prompt.difficulty === difficulty;
+    return matchesSearch && matchesCategory && matchesDifficulty;
+  });
   $("#prompt-count").textContent = `${prompts.length} ${prompts.length === 1 ? "prompt" : "prompts"}`;
   $("#prompt-library").innerHTML = prompts.length ? prompts.map(prompt => `
     <article class="prompt-card">
       <div class="prompt-version-icon">v${prompt.version}</div>
-      <div><strong>${escapeHtml(prompt.name)} <span class="active-badge">${prompt.active ? "Active" : `Version ${prompt.version}`}</span></strong><p>${escapeHtml(prompt.text)}</p></div>
+      <div>
+        <strong>${escapeHtml(prompt.name)} <span class="active-badge">${prompt.active ? "Active" : `Version ${prompt.version}`}</span></strong>
+        <div class="prompt-tags"><span>${escapeHtml(prompt.category || "General")}</span><span class="difficulty-${(prompt.difficulty || "Intermediate").toLowerCase()}">${escapeHtml(prompt.difficulty || "Intermediate")}</span></div>
+        <p>${escapeHtml(prompt.text)}</p>
+        <div class="prompt-rating" data-rating-prompt="${prompt.id}">
+          <span class="rating-stars">${[1,2,3,4,5].map(star => `<button type="button" data-rate="${star}" aria-label="Rate ${star} stars">${star <= Math.round(prompt.rating || 0) ? "★" : "☆"}</button>`).join("")}</span>
+          <span>${prompt.rating ? `${prompt.rating.toFixed(1)} · ${prompt.ratingCount} ${prompt.ratingCount === 1 ? "rating" : "ratings"}` : "No ratings yet"}</span>
+        </div>
+      </div>
       <div class="prompt-actions">${prompt.active ? "" : `<button class="secondary-button" data-activate="${prompt.id}">Activate</button>`}<button class="secondary-button" data-use="${prompt.id}">Use prompt</button></div>
     </article>`).join("") : '<div class="library-empty"><strong>No prompts found</strong><span>Try a different name or instruction.</span></div>';
   $$("[data-activate]").forEach(button => button.addEventListener("click", async () => {
