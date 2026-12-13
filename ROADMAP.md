@@ -9,6 +9,8 @@
 - Persistent evaluation history
 - One-click prompt handoff to popular AI chat services
 - Responsive light and dark themes
+- Prompt categories and difficulty levels
+- Prompt ratings with local accounts
 
 ## Next
 

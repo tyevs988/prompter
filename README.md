@@ -18,6 +18,9 @@ Open http://localhost:4173.
 - **Run a benchmark:** Select supported model profiles, set the test-case count, and run a local benchmark simulation.
 - **Review results:** Compare scores and latency in charts or inspect the persistent evaluation archive.
 - **Continue in an AI chat:** Open the current prompt in ChatGPT, Claude, Gemini, Microsoft Copilot, or Perplexity.
+- **Organize prompts:** Filter by category and difficulty and see which prompts fit a task.
+- **Share a rating:** Create a local account and save a 1–5 star rating for prompts.
+- **Keep an account:** Registration and sign-in use Django's persistent local user and session system.
 
 ## Persistence
 

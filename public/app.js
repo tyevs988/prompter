@@ -42,6 +42,7 @@ function switchView(view) {
     view === "prompts" ? "Prompt Library" :
     view === "wizards" ? "Prompt Wizards" :
     view === "tutorials" ? "Tutorials" :
+    view === "pricing" ? "Plans & Pricing" :
     view === "handoff" ? "Open in Chat" : "Roadmap";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -245,11 +246,36 @@ function renderAuthButton() {
   button.title = state.user ? "Sign out" : "Sign in";
 }
 
+$$("[data-plan]").forEach(button => button.addEventListener("click", async () => {
+  const plan = button.dataset.plan;
+  if (plan === "free") {
+    showToast("You are on the Free plan");
+    return;
+  }
+  if (!state.user) {
+    openAuth("register");
+    showToast("Create an account to continue");
+    return;
+  }
+  button.disabled = true;
+  try {
+    const result = await api("/api/billing/checkout", {
+      method: "POST",
+      body: JSON.stringify({ plan })
+    });
+    if (result.checkoutUrl) window.location.assign(result.checkoutUrl);
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}));
+
 function openAuth(mode = "login") {
   $("#auth-modal")?.classList.remove("hidden");
   $$(".auth-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.authMode === mode));
   $(".auth-name")?.classList.toggle("hidden", mode !== "register");
-  if ($("#auth-title")) $("#auth-title").textContent = mode === "register" ? "Create a local account" : "Sign in to Prompter";
+  if ($("#auth-title")) $("#auth-title").textContent = mode === "register" ? "Create a PromptForge account" : "Sign in to PromptForge";
   if ($("#auth-submit")) $("#auth-submit").textContent = mode === "register" ? "Create account" : "Sign in";
   if ($("#auth-form")) $("#auth-form").dataset.mode = mode;
 }
