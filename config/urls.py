@@ -5,6 +5,7 @@ from core import views
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("health/", views.health, name="health"),
     path("api/state", views.state, name="api-state"),
     path("api/auth/register", views.register, name="api-register"),
     path("api/auth/login", views.login_view, name="api-login"),

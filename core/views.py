@@ -201,6 +201,11 @@ def home(request):
 
 
 @require_http_methods(["GET"])
+def health(request):
+    return JsonResponse({"status": "ok", "service": "promptforge"})
+
+
+@require_http_methods(["GET"])
 def state(request):
     ensure_seed_data()
     user = None
