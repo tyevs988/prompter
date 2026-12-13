@@ -15,6 +15,7 @@
         <button class="nav-item" data-view="benchmarks"><span class="nav-icon">↗</span>Benchmarks</button>
         <button class="nav-item" data-view="prompts"><span class="nav-icon">✦</span>Prompts</button>
         <button class="nav-item" data-view="history"><span class="nav-icon">◷</span>History</button>
+        <button class="nav-item" data-view="roadmap"><span class="nav-icon">◎</span>Roadmap</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="workspace-label">WORKSPACE</div>
@@ -83,6 +84,13 @@
             <button class="run-button" id="run-benchmark"><span>▶</span> Run benchmark</button>
           </article>
         </div>
+        <article class="panel chat-panel">
+          <div class="panel-header">
+            <div><p class="panel-kicker">SEND PROMPT</p><h2>Open with an AI chat</h2></div>
+            <span class="chat-panel-note">Opens in a new tab</span>
+          </div>
+          <div class="chat-links" id="chat-links"></div>
+        </article>
         <article class="panel hidden" id="run-results">
           <div class="panel-header"><div><p class="panel-kicker">LATEST RESULT</p><h2>Benchmark results</h2></div><span class="complete-badge">Completed</span></div>
           <div id="result-cards" class="result-cards"></div>
@@ -91,6 +99,11 @@
 
       <section class="content hidden" id="prompts-view">
         <div class="page-heading"><div><p class="eyebrow">LIBRARY</p><h1>Prompt versions</h1></div><button class="primary-button" id="prompt-new">＋ New prompt</button></div>
+        <div class="prompt-toolbar">
+          <label for="prompt-search">Search prompts</label>
+          <input id="prompt-search" type="search" placeholder="Name or instruction..." autocomplete="off">
+          <span id="prompt-count"></span>
+        </div>
         <div class="prompt-library" id="prompt-library"></div>
       </section>
 

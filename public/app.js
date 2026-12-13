@@ -45,6 +45,37 @@ function showToast(message) {
   showToast.timer = setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
+function chatLogo(type) {
+  const logos = {
+    chatgpt: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5.2c-2.8-2.1-6.8-.9-8 2.4-3.1.6-5.1 3.7-4.2 6.7-2.4 2.1-2.4 6 0 8.1-.9 3 1.2 6.1 4.3 6.7 1.2 3.3 5.2 4.5 7.9 2.4 2.8 2.1 6.8.9 8-2.4 3.1-.6 5.1-3.7 4.2-6.7 2.4-2.1 2.4-6 0-8.1.9-3-1.2-6.1-4.3-6.7-1.1-3.3-5.1-4.5-7.9-2.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="20" cy="20" r="4" fill="currentColor"/></svg>',
+    claude: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M16 3v26M3 16h26M6.8 6.8l18.4 18.4M25.2 6.8 6.8 25.2"/><path d="M10.5 4.8l11 22.4M4.8 21.5l22.4-11M21.5 4.8l-11 22.4M27.2 21.5l-22.4-11"/></g></svg>',
+    gemini: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c1.9 8.4 5.6 12.1 14 14-8.4 1.9-12.1 5.6-14 14-1.9-8.4-5.6-12.1-14-14 8.4-1.9 12.1-5.6 14-14Z" fill="currentColor"/></svg>',
+    copilot: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="10" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="22" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M13 11c2-2 4-2 6 0M13 21c2 2 4 2 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    perplexity: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10 22 6-12 6 12M13 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  return logos[type];
+}
+
+function renderChatLinks() {
+  const prompt = $("#prompt-text")?.value.trim() || "";
+  const promptName = $("#prompt-name")?.value.trim();
+  const message = promptName && prompt ? `Prompt: ${promptName}\n\n${prompt}` : prompt;
+  const encoded = encodeURIComponent(message);
+  const links = [
+    ["chatgpt", "ChatGPT", "OpenAI", `https://chatgpt.com/?prompt=${encoded}`],
+    ["claude", "Claude", "Anthropic", `https://claude.ai/new?q=${encoded}`],
+    ["gemini", "Gemini", "Google", `https://gemini.google.com/app?prompt=${encoded}`],
+    ["copilot", "Copilot", "Microsoft", `https://copilot.microsoft.com/?q=${encoded}`],
+    ["perplexity", "Perplexity", "Perplexity AI", `https://www.perplexity.ai/search?q=${encoded}`]
+  ];
+  $("#chat-links").innerHTML = links.map(([type, name, provider, href]) => `
+    <a class="chat-link chat-link-${type}" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="Open prompt in ${name}">
+      <span class="chat-logo">${chatLogo(type)}</span>
+      <span class="chat-meta"><strong>${name}</strong><small>${provider}</small></span>
+      <span class="chat-arrow" aria-hidden="true">↗</span>
+    </a>`).join("");
+}
+
 function renderModelSelector() {
   $("#model-selector").innerHTML = state.data.models.map(model => `
     <button type="button" class="model-option ${state.selectedModels.has(model.id) ? "selected" : ""}" data-model="${model.id}" aria-pressed="${state.selectedModels.has(model.id)}">
@@ -136,12 +167,19 @@ function renderTables() {
 }
 
 function renderPrompts() {
-  $("#prompt-library").innerHTML = state.data.prompts.map(prompt => `
+  const search = $("#prompt-search")?.value.trim().toLowerCase() || "";
+  const prompts = state.data.prompts.filter(prompt =>
+    !search ||
+    prompt.name.toLowerCase().includes(search) ||
+    prompt.text.toLowerCase().includes(search)
+  );
+  $("#prompt-count").textContent = `${prompts.length} ${prompts.length === 1 ? "prompt" : "prompts"}`;
+  $("#prompt-library").innerHTML = prompts.length ? prompts.map(prompt => `
     <article class="prompt-card">
       <div class="prompt-version-icon">v${prompt.version}</div>
       <div><strong>${escapeHtml(prompt.name)} <span class="active-badge">${prompt.active ? "Active" : `Version ${prompt.version}`}</span></strong><p>${escapeHtml(prompt.text)}</p></div>
       <div class="prompt-actions">${prompt.active ? "" : `<button class="secondary-button" data-activate="${prompt.id}">Activate</button>`}<button class="secondary-button" data-use="${prompt.id}">Use prompt</button></div>
-    </article>`).join("");
+    </article>`).join("") : '<div class="library-empty"><strong>No prompts found</strong><span>Try a different name or instruction.</span></div>';
   $$("[data-activate]").forEach(button => button.addEventListener("click", async () => {
     await api(`/api/prompts/${encodeURIComponent(button.dataset.activate)}`, { method: "POST" });
     await load();
@@ -187,11 +225,15 @@ $$(".nav-item").forEach(item => item.addEventListener("click", () => switchView(
 $$("[data-view-link]").forEach(button => button.addEventListener("click", () => switchView(button.dataset.viewLink)));
 $("#new-benchmark").addEventListener("click", () => switchView("benchmarks"));
 $("#prompt-new").addEventListener("click", () => switchView("benchmarks"));
+$("#prompt-search").addEventListener("input", renderPrompts);
 
 $("#prompt-text").addEventListener("input", event => {
   $("#char-count").textContent = `${event.target.value.length} characters`;
+  renderChatLinks();
 });
 $("#char-count").textContent = `${$("#prompt-text").value.length} characters`;
+$("#prompt-name").addEventListener("input", renderChatLinks);
+renderChatLinks();
 $("#score-range").addEventListener("change", renderScoreChart);
 
 $("#save-prompt").addEventListener("click", async () => {

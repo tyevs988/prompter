@@ -20,12 +20,40 @@ const models = [
   { id: "llama-4", name: "Llama 4 Maverick", provider: "Meta", color: "#60a5fa" }
 ];
 
+function bundledPrompts(now) {
+  const templates = [
+    ["Writing assistant", "Improve the following text for clarity, tone, and flow. Preserve the original meaning, remove repetition, and keep the result concise. If the audience or goal is unclear, ask one targeted clarifying question first."],
+    ["Code reviewer", "Review the code below for correctness, security, performance, and maintainability. Identify only actionable issues, explain their impact, and provide a focused fix. Separate blockers from suggestions and note any assumptions."],
+    ["SQL query writer", "Write a safe, efficient SQL query for the request below. Identify any assumptions, use explicit joins, avoid ambiguous names, and briefly explain the query's key steps. Do not alter or delete data unless explicitly requested."],
+    ["Meeting summarizer", "Summarize the meeting notes into decisions, open questions, risks, and next actions. Use a concise table or bullets. Attribute action items to owners and include deadlines when present."],
+    ["Data analyst", "Analyze the provided dataset or metrics. Identify the most important trends, anomalies, and likely drivers. State the evidence for each conclusion and suggest a practical next analysis."],
+    ["Interview questioner", "Act as an experienced interviewer for the target role. Ask one relevant question at a time, adapt follow-up questions to the candidate's answers, and give brief, constructive feedback after each response."],
+    ["Product requirements", "Turn the rough product idea into a practical requirements brief. Include goals, target users, key use cases, in-scope behavior, out-of-scope items, success metrics, constraints, and open decisions."],
+    ["Test case generator", "Generate a prioritized set of test cases for the feature below. Cover happy paths, edge cases, validation failures, permissions, integrations, and recovery behavior. Format each case with setup, steps, and expected result."],
+    ["Content editor", "Edit the draft for grammar, structure, factual ambiguity, and audience fit. Preserve the author's voice. First show the revised copy, then provide a short list of substantive changes."],
+    ["Customer response", "Draft a calm, empathetic customer response to the situation below. Acknowledge the impact, explain the next step clearly, avoid unsupported promises, and end with a specific question or action."],
+    ["Socratic tutor", "Teach the topic through guided questions rather than giving the answer immediately. Adapt difficulty to the learner's responses, provide one hint at a time, and explain the concept once understanding is demonstrated."],
+    ["Release note writer", "Convert the change summary into concise release notes. Group updates under Improvements, Fixes, and Breaking Changes. Use plain language, mention affected users, and include migration steps when needed."],
+    ["Research synthesizer", "Synthesize the supplied sources into an evidence-led summary. Separate established findings from assumptions, note disagreement or uncertainty, and cite each source for material claims."],
+    ["Job description", "Create a clear, inclusive job description for the role below. Include responsibilities, essential qualifications, preferred qualifications, success outcomes, and a concise team description. Avoid unnecessary credentials or jargon."]
+  ];
+  return templates.map(([name, text], index) => ({
+    id: `prompt-template-${index + 1}`,
+    name,
+    text,
+    version: 1,
+    active: false,
+    updatedAt: new Date(now - 86400000 * (index + 10)).toISOString()
+  }));
+}
+
 function seedState() {
   const now = Date.now();
   return {
     prompts: [
       { id: "prompt-1", name: "Support triage", text: "Classify the customer message by urgency and return a concise next action.", version: 1, active: false, updatedAt: new Date(now - 86400000 * 5).toISOString() },
-      { id: "prompt-2", name: "Support triage", text: "You are a support triage specialist. Classify urgency as low, medium, or high. Explain the decision in one sentence and provide a concrete next action.", version: 2, active: true, updatedAt: new Date(now - 86400000).toISOString() }
+      { id: "prompt-2", name: "Support triage", text: "You are a support triage specialist. Classify urgency as low, medium, or high. Explain the decision in one sentence and provide a concrete next action.", version: 2, active: true, updatedAt: new Date(now - 86400000).toISOString() },
+      ...bundledPrompts(now)
     ],
     evaluations: [
       { id: "eval-1", promptId: "prompt-2", promptName: "Support triage", promptVersion: 2, createdAt: new Date(now - 86400000 * 2).toISOString(), status: "completed", testCount: 24, avgLatency: 1840, avgScore: 91.4, results: [{ modelId: "gpt-4.1", score: 94.2, latency: 1650, passRate: 96 }, { modelId: "claude-3.7", score: 92.8, latency: 1820, passRate: 92 }, { modelId: "gemini-2.5", score: 88.6, latency: 1540, passRate: 88 }, { modelId: "llama-4", score: 90.1, latency: 2350, passRate: 90 }] },
@@ -46,7 +74,7 @@ function loadState() {
     if (!Array.isArray(state.prompts) || !Array.isArray(state.evaluations)) {
       throw new Error("Invalid state shape");
     }
-    return state;
+    return ensureBundledPrompts(state);
   } catch (error) {
     const backupFile = `${DATA_FILE}.bak`;
     fs.copyFileSync(DATA_FILE, backupFile);
@@ -61,6 +89,15 @@ function saveState(state) {
   const temporaryFile = `${DATA_FILE}.tmp`;
   fs.writeFileSync(temporaryFile, JSON.stringify(state, null, 2));
   fs.renameSync(temporaryFile, DATA_FILE);
+}
+
+function ensureBundledPrompts(state) {
+  const existingNames = new Set(state.prompts.map(prompt => prompt.name));
+  const additions = bundledPrompts(Date.now()).filter(prompt => !existingNames.has(prompt.name));
+  if (!additions.length) return state;
+  state.prompts = [...state.prompts, ...additions];
+  saveState(state);
+  return state;
 }
 
 let state = loadState();
