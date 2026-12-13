@@ -173,6 +173,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readJson(req);
       const promptText = String(body.promptText || "").trim();
       if (!promptText) return send(res, 400, { error: "Prompt text is required." });
+      if (promptText.length > 100_000) return send(res, 400, { error: "Prompt text must be 100,000 characters or fewer." });
       const allowedModelIds = new Set(models.map(model => model.id));
       const selected = Array.isArray(body.modelIds)
         ? [...new Set(body.modelIds.filter(modelId => allowedModelIds.has(modelId)))]

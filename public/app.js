@@ -61,7 +61,12 @@ function renderModelSelector() {
 }
 
 function renderScoreChart() {
-  const evals = [...state.data.evaluations].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)).slice(-8);
+  const rangeDays = $("#score-range").value === "Last 7 days" ? 7 : 30;
+  const cutoff = Date.now() - rangeDays * 86400000;
+  const evals = [...state.data.evaluations]
+    .filter(evaluation => new Date(evaluation.createdAt).getTime() >= cutoff)
+    .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
+    .slice(-8);
   if (!evals.length) { $("#score-chart").innerHTML = "<p>No evaluation data</p>"; return; }
   const width = 620, height = 210, left = 38, right = 12, top = 14, bottom = 28;
   const plotW = width - left - right, plotH = height - top - bottom;
@@ -181,6 +186,8 @@ $("#prompt-new").addEventListener("click", () => switchView("benchmarks"));
 $("#prompt-text").addEventListener("input", event => {
   $("#char-count").textContent = `${event.target.value.length} characters`;
 });
+$("#char-count").textContent = `${$("#prompt-text").value.length} characters`;
+$("#score-range").addEventListener("change", renderScoreChart);
 
 $("#save-prompt").addEventListener("click", async () => {
   const name = $("#prompt-name").value.trim();
@@ -231,6 +238,11 @@ $("#refresh-button").addEventListener("click", async () => {
 
 $("#theme-button").addEventListener("click", () => {
   document.body.classList.toggle("dark");
+  localStorage.setItem("hellfire-theme", document.body.classList.contains("dark") ? "dark" : "light");
 });
+
+if (localStorage.getItem("hellfire-theme") === "dark") {
+  document.body.classList.add("dark");
+}
 
 load().catch(error => showToast(error.message));
