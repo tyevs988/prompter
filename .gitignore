@@ -1,2 +1,8 @@
 data/
 node_modules/
+.next/
+.env
+.env.local
+prisma/*.db
+*.log
+staticfiles/

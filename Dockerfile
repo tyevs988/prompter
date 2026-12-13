@@ -1,23 +1,23 @@
-FROM python:3.14-slim
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PROMPTER_DB_NAME=/app/data/prompter.sqlite3
-
+FROM node:24-alpine AS deps
 WORKDIR /app
+COPY package.json package-lock.json* ./
+RUN npm install
 
-RUN apt-get update \
-    && apt-get install --no-install-recommends -y ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
-
-COPY requirements.txt ./
-RUN python -m pip install --no-cache-dir -r requirements.txt
-
+FROM node:24-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN mkdir -p /app/data /app/staticfiles
+RUN npx prisma generate && npm run build
 
-RUN chmod +x /app/docker-entrypoint.sh
-
-EXPOSE 4173
-
-ENTRYPOINT ["/app/docker-entrypoint.sh"]
+FROM node:24-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/prisma ./prisma
+COPY docker-entrypoint.sh ./docker-entrypoint.sh
+RUN chmod +x ./docker-entrypoint.sh
+EXPOSE 3000
+ENTRYPOINT ["./docker-entrypoint.sh"]

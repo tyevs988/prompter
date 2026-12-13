@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Prompt {
+  id            String   @id @default(cuid())
+  name          String
+  text          String
+  version       Int      @default(1)
+  active        Boolean  @default(false)
+  category      String   @default("General")
+  difficulty    String   @default("Intermediate")
+  exampleInput  String   @default("")
+  exampleOutput String   @default("")
+  ratingCount   Int      @default(0)
+  ratingSum     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([name, version])
+  @@index([category, difficulty])
+}

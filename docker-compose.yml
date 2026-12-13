@@ -1,28 +1,35 @@
 services:
-  promptforge:
-    build: .
-    ports:
-      - "${PORT:-4173}:${PORT:-4173}"
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
     environment:
-      PROMPTER_DB_NAME: /app/data/prompter.sqlite3
-      PROMPTER_ALLOWED_HOSTS: "${PROMPTER_ALLOWED_HOSTS:-localhost,127.0.0.1,promptforge}"
-      PROMPTER_CSRF_TRUSTED_ORIGINS: "${PROMPTER_CSRF_TRUSTED_ORIGINS:-http://localhost:4173,http://127.0.0.1:4173}"
-      PROMPTER_DEBUG: "0"
-      PROMPTER_SECRET_KEY: "${PROMPTER_SECRET_KEY:-change-this-secret-key}"
+      POSTGRES_DB: promptforge
+      POSTGRES_USER: promptforge
+      POSTGRES_PASSWORD: promptforge
+    ports:
+      - "5432:5432"
+    volumes:
+      - promptforge-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U promptforge -d promptforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://promptforge:promptforge@db:5432/promptforge
       STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY:-}"
       STRIPE_PRO_PRICE_ID: "${STRIPE_PRO_PRICE_ID:-}"
       STRIPE_TEAM_PRICE_ID: "${STRIPE_TEAM_PRICE_ID:-}"
       STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET:-}"
-      PORT: "${PORT:-4173}"
-    volumes:
-      - promptforge-data:/app/data
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:$${PORT:-4173}/health/', timeout=3)\""]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 20s
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
-  promptforge-data:
+  promptforge-postgres:
