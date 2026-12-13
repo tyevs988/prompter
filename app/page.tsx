@@ -1,20 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-
-type Prompt = {
-  id: string;
-  name: string;
-  text: string;
-  version: number;
-  active: boolean;
-  category: string;
-  difficulty: string;
-  exampleInput: string;
-  exampleOutput: string;
-  ratingCount: number;
-  ratingSum: number;
-};
+import { usePrompts, type Prompt } from "@/hooks/usePrompts";
 
 const chatDestinations = [
   ["ChatGPT", "OpenAI", "#74d4b7", "https://chatgpt.com/?prompt="],
@@ -27,7 +14,8 @@ const chatDestinations = [
 ] as const;
 
 export default function Home() {
-  const [prompts, setPrompts] = useState<Prompt[]>([]);
+  const promptApi = usePrompts();
+  const prompts = promptApi.prompts;
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [difficulty, setDifficulty] = useState("");
@@ -42,13 +30,7 @@ export default function Home() {
   const [preview, setPreview] = useState<Prompt | null>(null);
   const [toast, setToast] = useState("");
 
-  async function load() {
-    const response = await fetch("/api/prompts", { cache: "no-store" });
-    if (response.ok) setPrompts((await response.json()).prompts);
-  }
-
   useEffect(() => {
-    load();
     setFavorites(JSON.parse(localStorage.getItem("promptforge-favorites") || "[]"));
   }, []);
 
@@ -88,21 +70,21 @@ export default function Home() {
   async function savePrompt() {
     if (!name.trim() || name === "Untitled prompt") return setToast("Give your prompt a name");
     if (!text.trim()) return setToast("Write a prompt first");
-    const response = await fetch("/api/prompts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, text, category: categoryDraft, difficulty: difficultyDraft }),
-    });
-    if (!response.ok) return setToast("Prompt could not be saved");
-    await load();
-    setToast("Prompt saved");
+    try {
+      await promptApi.save({ name, text, category: categoryDraft, difficulty: difficultyDraft });
+      setToast("Prompt saved");
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : "Prompt could not be saved");
+    }
   }
 
   async function activatePrompt(id: string) {
-    const response = await fetch(`/api/prompts/${id}/activate`, { method: "POST" });
-    if (!response.ok) return setToast("Could not update this version");
-    await load();
-    setToast("This version is now current");
+    try {
+      await promptApi.activate(id);
+      setToast("This version is now current");
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : "Could not update this version");
+    }
   }
 
   async function copyPrompt(prompt: Prompt) {
