@@ -5,4 +5,5 @@ node_modules/
 .env.local
 prisma/*.db
 *.log
+*.tsbuildinfo
 staticfiles/
