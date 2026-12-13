@@ -201,8 +201,30 @@ function renderPrompts() {
     const prompt = state.data.prompts.find(item => item.id === button.dataset.use);
     $("#prompt-name").value = prompt.name;
     $("#prompt-text").value = prompt.text;
+    $("#prompt-category").value = prompt.category || "General";
+    $("#prompt-difficulty").value = prompt.difficulty || "Intermediate";
     $("#editor-version").textContent = `v${prompt.version}`;
+    $("#char-count").textContent = `${prompt.text.length} characters`;
+    renderChatLinks();
     switchView("benchmarks");
+  }));
+  $$("[data-rate]").forEach(button => button.addEventListener("click", async () => {
+    if (!state.user) {
+      openAuth("login");
+      showToast("Sign in to rate prompts");
+      return;
+    }
+    const promptId = button.closest("[data-rating-prompt]").dataset.ratingPrompt;
+    try {
+      await api(`/api/prompts/${encodeURIComponent(promptId)}/rate`, {
+        method: "POST",
+        body: JSON.stringify({ rating: Number(button.dataset.rate) })
+      });
+      await load();
+      showToast("Rating saved");
+    } catch (error) {
+      showToast(error.message);
+    }
   }));
 }
 
