@@ -10,6 +10,7 @@ class PrompterApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertGreaterEqual(len(body["prompts"]), 14)
+        self.assertTrue(all(prompt["category"] and prompt["difficulty"] for prompt in body["prompts"]))
 
     def test_malformed_json_and_prompt_creation(self):
         malformed = self.client.post(
@@ -35,7 +36,8 @@ class PrompterApiTests(TestCase):
         )
         self.assertEqual(register.status_code, 201)
 
-        prompt = state_prompt = None
+        state_response = self.client.get("/api/state")
+        self.assertEqual(state_response.status_code, 200)
         from .models import Prompt
         state_prompt = Prompt.objects.first()
         rating = self.client.post(

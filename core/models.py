@@ -24,29 +24,6 @@ class Prompt(models.Model):
         ordering = ["-updated_at"]
 
 
-class Evaluation(models.Model):
-    evaluation_id = models.CharField(max_length=64, unique=True)
-    prompt = models.ForeignKey(Prompt, null=True, blank=True, on_delete=models.SET_NULL)
-    prompt_name = models.CharField(max_length=200)
-    prompt_version = models.PositiveIntegerField(default=1)
-    test_count = models.PositiveIntegerField(default=24)
-    avg_latency = models.PositiveIntegerField(default=0)
-    avg_score = models.FloatField(default=0)
-    status = models.CharField(max_length=20, default="completed")
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-created_at"]
-
-
-class EvaluationResult(models.Model):
-    evaluation = models.ForeignKey(Evaluation, related_name="results", on_delete=models.CASCADE)
-    model_id = models.CharField(max_length=64)
-    score = models.FloatField()
-    latency = models.PositiveIntegerField()
-    pass_rate = models.PositiveIntegerField()
-
-
 class PromptRating(models.Model):
     prompt = models.ForeignKey(Prompt, related_name="ratings", on_delete=models.CASCADE)
     user = models.ForeignKey("auth.User", on_delete=models.CASCADE)
@@ -55,3 +32,23 @@ class PromptRating(models.Model):
 
     class Meta:
         unique_together = ("prompt", "user")
+
+
+class Subscription(models.Model):
+    PLAN_CHOICES = [
+        ("free", "Free"),
+        ("pro", "Pro"),
+        ("team", "Team"),
+    ]
+    STATUS_CHOICES = [
+        ("inactive", "Inactive"),
+        ("active", "Active"),
+        ("past_due", "Past due"),
+        ("canceled", "Canceled"),
+    ]
+    user = models.OneToOneField("auth.User", related_name="subscription", on_delete=models.CASCADE)
+    plan = models.CharField(max_length=20, choices=PLAN_CHOICES, default="free")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="inactive")
+    stripe_customer_id = models.CharField(max_length=255, blank=True)
+    stripe_subscription_id = models.CharField(max_length=255, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
