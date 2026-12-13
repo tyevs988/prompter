@@ -5,13 +5,13 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-test("HELLFIRE serves state and validates benchmark requests", async () => {
-  const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "hellfire-test-"));
+test("Prompter serves state and validates benchmark requests", async () => {
+  const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "prompter-test-"));
   const dataFile = path.join(temporaryDirectory, "state.json");
   const port = 4197;
   const child = spawn(process.execPath, ["server.js"], {
     cwd: path.resolve(__dirname, ".."),
-    env: { ...process.env, PORT: String(port), HELLFIRE_DATA_FILE: dataFile },
+    env: { ...process.env, PORT: String(port), PROMPTER_DATA_FILE: dataFile },
     stdio: "ignore"
   });
 

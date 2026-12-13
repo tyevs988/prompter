@@ -1,6 +1,6 @@
-# HELLFIRE
+# Prompter
 
-HELLFIRE v2.3 is a local prompt evaluation web application.
+Prompter v2.3 is a local prompt evaluation web application.
 
 ## Run
 
@@ -10,4 +10,4 @@ npm start
 
 Open http://localhost:4173.
 
-Evaluation history and prompt versions are persisted in `data/hellfire.json`.
+Evaluation history and prompt versions are persisted in `data/prompter.json`.

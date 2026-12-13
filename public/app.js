@@ -47,11 +47,11 @@ function showToast(message) {
 
 function renderModelSelector() {
   $("#model-selector").innerHTML = state.data.models.map(model => `
-    <div class="model-option ${state.selectedModels.has(model.id) ? "selected" : ""}" data-model="${model.id}">
+    <button type="button" class="model-option ${state.selectedModels.has(model.id) ? "selected" : ""}" data-model="${model.id}" aria-pressed="${state.selectedModels.has(model.id)}">
       <div class="model-checkbox">${state.selectedModels.has(model.id) ? "✓" : ""}</div>
       <div class="provider-logo" style="background:${model.color}">${initials(model.name)}</div>
       <div class="model-meta"><strong>${escapeHtml(model.name)}</strong><small>${escapeHtml(model.provider)}</small></div>
-    </div>`).join("");
+    </button>`).join("");
   $("#model-count").textContent = `${state.selectedModels.size} selected`;
   $$(".model-option").forEach(option => option.addEventListener("click", () => {
     const id = option.dataset.model;
@@ -67,7 +67,7 @@ function renderScoreChart() {
     .filter(evaluation => new Date(evaluation.createdAt).getTime() >= cutoff)
     .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))
     .slice(-8);
-  if (!evals.length) { $("#score-chart").innerHTML = "<p>No evaluation data</p>"; return; }
+  if (!evals.length) { $("#score-chart").innerHTML = '<div class="chart-empty"><span>◷</span><strong>No runs in this range</strong><small>Run a benchmark to begin tracking scores.</small></div>'; return; }
   const width = 620, height = 210, left = 38, right = 12, top = 14, bottom = 28;
   const plotW = width - left - right, plotH = height - top - bottom;
   const min = Math.max(0, Math.floor(Math.min(...evals.map(e => e.avgScore)) / 10) * 10 - 10);
@@ -173,7 +173,12 @@ async function load() {
 function switchView(view) {
   $$(".content").forEach(section => section.classList.add("hidden"));
   $(`#${view}-view`).classList.remove("hidden");
-  $$(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.view === view));
+  $$(".nav-item").forEach(item => {
+    const active = item.dataset.view === view;
+    item.classList.toggle("active", active);
+    if (active) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  });
   $("#page-title").textContent = view[0].toUpperCase() + view.slice(1);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -238,10 +243,10 @@ $("#refresh-button").addEventListener("click", async () => {
 
 $("#theme-button").addEventListener("click", () => {
   document.body.classList.toggle("dark");
-  localStorage.setItem("hellfire-theme", document.body.classList.contains("dark") ? "dark" : "light");
+  localStorage.setItem("prompter-theme", document.body.classList.contains("dark") ? "dark" : "light");
 });
 
-if (localStorage.getItem("hellfire-theme") === "dark") {
+if (localStorage.getItem("prompter-theme") === "dark") {
   document.body.classList.add("dark");
 }
 

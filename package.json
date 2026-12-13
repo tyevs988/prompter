@@ -1,8 +1,8 @@
 {
-  "name": "hellfire",
+  "name": "prompter",
   "version": "2.3.0",
   "private": true,
-  "description": "HELLFIRE local prompt evaluation workspace",
+  "description": "Prompter local prompt evaluation workspace",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",

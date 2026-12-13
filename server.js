@@ -7,9 +7,9 @@ const PORT = Number(process.env.PORT || 4173);
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, "public");
 const DATA_DIR = path.join(ROOT, "data");
-const DATA_FILE = process.env.HELLFIRE_DATA_FILE
-  ? path.resolve(process.env.HELLFIRE_DATA_FILE)
-  : path.join(DATA_DIR, "hellfire.json");
+const DATA_FILE = process.env.PROMPTER_DATA_FILE
+  ? path.resolve(process.env.PROMPTER_DATA_FILE)
+  : path.join(DATA_DIR, "prompter.json");
 
 fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
 
@@ -225,5 +225,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`HELLFIRE v2.3 running at http://localhost:${PORT}`);
+  console.log(`Prompter v2.3 running at http://localhost:${PORT}`);
 });
