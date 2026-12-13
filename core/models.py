@@ -2,11 +2,22 @@ from django.db import models
 
 
 class Prompt(models.Model):
+    CATEGORY_CHOICES = [
+        ("General", "General"), ("Writing", "Writing"), ("Engineering", "Engineering"),
+        ("Data", "Data"), ("Productivity", "Productivity"), ("Education", "Education"),
+        ("Support", "Support"), ("Product", "Product"), ("Content", "Content"),
+        ("Research", "Research"),
+    ]
+    DIFFICULTY_CHOICES = [
+        ("Beginner", "Beginner"), ("Intermediate", "Intermediate"), ("Advanced", "Advanced"),
+    ]
     prompt_id = models.CharField(max_length=64, unique=True)
     name = models.CharField(max_length=200)
     text = models.TextField(max_length=100000)
     version = models.PositiveIntegerField(default=1)
     active = models.BooleanField(default=False)
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default="General")
+    difficulty = models.CharField(max_length=20, choices=DIFFICULTY_CHOICES, default="Intermediate")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -34,3 +45,13 @@ class EvaluationResult(models.Model):
     score = models.FloatField()
     latency = models.PositiveIntegerField()
     pass_rate = models.PositiveIntegerField()
+
+
+class PromptRating(models.Model):
+    prompt = models.ForeignKey(Prompt, related_name="ratings", on_delete=models.CASCADE)
+    user = models.ForeignKey("auth.User", on_delete=models.CASCADE)
+    rating = models.PositiveSmallIntegerField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("prompt", "user")

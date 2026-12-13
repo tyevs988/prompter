@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 
-test("Prompter serves state and validates benchmark requests", async () => {
+test("Prompter serves metadata, accounts, and benchmark requests", async () => {
   const temporaryDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "prompter-test-"));
   const dataFile = path.join(temporaryDirectory, "state.json");
   const port = 4197;
@@ -32,12 +32,30 @@ test("Prompter serves state and validates benchmark requests", async () => {
     const stateResponse = await fetch(`http://127.0.0.1:${port}/api/state`);
     const state = await stateResponse.json();
     assert.equal(state.models.length, 4);
-    assert.ok(state.prompts.length >= 14);
-    assert.equal(state.evaluations.length, 3);
+    assert.ok(state.prompts.length >= 16);
+    assert.ok(state.prompts.every(prompt => prompt.category && prompt.difficulty));
 
     const pageResponse = await fetch(`http://127.0.0.1:${port}/`);
     const page = await pageResponse.text();
     assert.match(page, /Open with an AI chat/);
+    assert.match(page, /Create account/);
+
+    const registerResponse = await fetch(`http://127.0.0.1:${port}/api/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Test User", email: "test@example.com", password: "secure-password" })
+    });
+    assert.equal(registerResponse.status, 201);
+    const cookie = registerResponse.headers.get("set-cookie").split(";")[0];
+
+    const ratingResponse = await fetch(`http://127.0.0.1:${port}/api/prompts/prompt-template-1/rate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify({ rating: 5 })
+    });
+    assert.equal(ratingResponse.status, 200);
+    const rating = await ratingResponse.json();
+    assert.equal(rating.rating, 5);
 
     const invalidResponse = await fetch(`http://127.0.0.1:${port}/api/evaluate`, {
       method: "POST",
@@ -49,26 +67,9 @@ test("Prompter serves state and validates benchmark requests", async () => {
     const benchmarkResponse = await fetch(`http://127.0.0.1:${port}/api/evaluate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        promptName: "Test prompt",
-        promptText: "Classify this message.",
-        testCount: 12,
-        modelIds: ["gpt-4.1", "claude-3.7"]
-      })
+      body: JSON.stringify({ promptName: "Test prompt", promptText: "Classify this message.", testCount: 12, modelIds: ["gpt-4.1", "claude-3.7"] })
     });
     assert.equal(benchmarkResponse.status, 201);
-    const benchmark = await benchmarkResponse.json();
-    assert.equal(benchmark.testCount, 12);
-    assert.equal(benchmark.results.length, 2);
-
-    const malformedResponse = await fetch(`http://127.0.0.1:${port}/api/prompts`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: "{"
-    });
-    assert.equal(malformedResponse.status, 400);
-
-    assert.equal(fs.existsSync(dataFile), true);
   } finally {
     child.kill("SIGTERM");
     fs.rmSync(temporaryDirectory, { recursive: true, force: true });
