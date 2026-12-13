@@ -1,0 +1,44 @@
+from pathlib import Path
+import os
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+SECRET_KEY = os.environ.get(
+    "PROMPTER_SECRET_KEY",
+    "django-insecure-local-development-key-change-for-production",
+)
+DEBUG = os.environ.get("PROMPTER_DEBUG", "1") != "0"
+ALLOWED_HOSTS = os.environ.get("PROMPTER_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+
+INSTALLED_APPS = [
+    "django.contrib.staticfiles",
+    "core",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.middleware.common.CommonMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "public"],
+        "APP_DIRS": True,
+        "OPTIONS": {"context_processors": []},
+    },
+]
+
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / os.environ.get("PROMPTER_DB_NAME", "data/prompter.sqlite3"),
+    }
+}
+
+STATIC_URL = "/"
+STATICFILES_DIRS = [BASE_DIR / "public"]
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

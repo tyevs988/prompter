@@ -34,6 +34,7 @@
         <div class="header-actions">
           <span class="status"><i></i> Saved locally</span>
           <button class="icon-button" id="theme-button" title="Toggle theme">◐</button>
+          <button class="secondary-button" id="auth-button">Sign in</button>
           <button class="primary-button" id="new-benchmark">＋ New benchmark</button>
         </div>
       </header>
@@ -74,6 +75,10 @@
           <article class="panel prompt-editor">
             <div class="panel-header"><div><p class="panel-kicker">PROMPT</p><h2>System instructions</h2></div><span class="version-badge" id="editor-version">v2</span></div>
             <input id="prompt-name" class="prompt-name" value="Support triage" aria-label="Prompt name">
+            <div class="prompt-fields">
+              <label>Category<select id="prompt-category"><option>General</option><option>Writing</option><option>Engineering</option><option>Data</option><option>Productivity</option><option>Education</option><option selected>Support</option><option>Product</option><option>Content</option><option>Research</option></select></label>
+              <label>Difficulty<select id="prompt-difficulty"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></label>
+            </div>
             <textarea id="prompt-text" spellcheck="true">You are a support triage specialist. Classify urgency as low, medium, or high. Explain the decision in one sentence and provide a concrete next action.</textarea>
             <div class="editor-footer"><span id="char-count">198 characters</span><button class="secondary-button" id="save-prompt">Save version</button></div>
           </article>
@@ -102,6 +107,16 @@
         <div class="prompt-toolbar">
           <label for="prompt-search">Search prompts</label>
           <input id="prompt-search" type="search" placeholder="Name or instruction..." autocomplete="off">
+          <select id="category-filter" aria-label="Filter by category">
+            <option value="">All categories</option>
+            <option>General</option><option>Writing</option><option>Engineering</option><option>Data</option>
+            <option>Productivity</option><option>Education</option><option>Support</option><option>Product</option>
+            <option>Content</option><option>Research</option>
+          </select>
+          <select id="difficulty-filter" aria-label="Filter by difficulty">
+            <option value="">All levels</option>
+            <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+          </select>
           <span id="prompt-count"></span>
         </div>
         <div class="prompt-library" id="prompt-library"></div>
@@ -143,6 +158,23 @@
       </section>
     </main>
 
+    <div class="modal-backdrop hidden" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div class="auth-modal">
+        <button class="modal-close" id="auth-close" aria-label="Close">×</button>
+        <p class="eyebrow">LOCAL ACCOUNT</p>
+        <h2 id="auth-title">Sign in to Prompter</h2>
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-auth-mode="login">Sign in</button>
+          <button class="auth-tab" data-auth-mode="register">Create account</button>
+        </div>
+        <form id="auth-form">
+          <label class="auth-name hidden">Name<input name="name" type="text" autocomplete="name" maxlength="80"></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+          <button class="run-button" type="submit" id="auth-submit">Sign in</button>
+        </form>
+      </div>
+    </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="/app.js"></script>
   </body>

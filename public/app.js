@@ -1,5 +1,6 @@
 const state = {
   data: null,
+  user: null,
   selectedModels: new Set(["gpt-4.1", "claude-3.7", "gemini-2.5", "llama-4"])
 };
 

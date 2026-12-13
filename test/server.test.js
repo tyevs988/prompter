@@ -32,8 +32,12 @@ test("Prompter serves state and validates benchmark requests", async () => {
     const stateResponse = await fetch(`http://127.0.0.1:${port}/api/state`);
     const state = await stateResponse.json();
     assert.equal(state.models.length, 4);
-    assert.equal(state.prompts.length, 2);
+    assert.ok(state.prompts.length >= 14);
     assert.equal(state.evaluations.length, 3);
+
+    const pageResponse = await fetch(`http://127.0.0.1:${port}/`);
+    const page = await pageResponse.text();
+    assert.match(page, /Open with an AI chat/);
 
     const invalidResponse = await fetch(`http://127.0.0.1:${port}/api/evaluate`, {
       method: "POST",
