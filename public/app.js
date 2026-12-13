@@ -103,11 +103,20 @@ function renderPrompts() {
   const search = $("#prompt-search")?.value.trim().toLowerCase() || "";
   const category = $("#category-filter")?.value || "";
   const difficulty = $("#difficulty-filter")?.value || "";
-  const prompts = state.data.prompts.filter(prompt => {
+  const favoritesOnly = $("#favorites-only")?.classList.contains("active");
+  const favorites = JSON.parse(localStorage.getItem("promptforge-favorites") || "[]");
+  let prompts = state.data.prompts.filter(prompt => {
     const matchesSearch = !search || prompt.name.toLowerCase().includes(search) || prompt.text.toLowerCase().includes(search);
     return matchesSearch &&
       (!category || prompt.category === category) &&
-      (!difficulty || prompt.difficulty === difficulty);
+      (!difficulty || prompt.difficulty === difficulty) &&
+      (!favoritesOnly || favorites.includes(prompt.id));
+  });
+  const sort = $("#sort-prompts")?.value || "name";
+  prompts = [...prompts].sort((a, b) => {
+    if (sort === "rating") return (b.rating || 0) - (a.rating || 0) || a.name.localeCompare(b.name);
+    if (sort === "newest") return new Date(b.updatedAt) - new Date(a.updatedAt);
+    return a.name.localeCompare(b.name);
   });
   const count = $("#prompt-count");
   if (count) count.textContent = `${prompts.length} ${prompts.length === 1 ? "prompt" : "prompts"}`;
@@ -124,6 +133,8 @@ function renderPrompts() {
       ["deepseek", "DeepSeek", `https://chat.deepseek.com/?prompt=${sendMessage}`],
       ["grok", "Grok", `https://grok.com/?q=${sendMessage}`]
     ];
+    const favorites = JSON.parse(localStorage.getItem("promptforge-favorites") || "[]");
+    const favorite = favorites.includes(prompt.id);
     return `
     <article class="prompt-card">
       <div class="prompt-version-icon">v${prompt.version}</div>
@@ -140,6 +151,9 @@ function renderPrompts() {
       <div class="prompt-actions">
         ${prompt.active ? "" : `<button class="secondary-button" data-activate="${prompt.id}" title="Make this version the preferred version">Set as current</button>`}
         <button class="secondary-button" data-use="${prompt.id}" title="Open this version in Prompt Studio">Open in studio</button>
+        <button class="icon-button card-action" data-preview="${prompt.id}" title="Preview prompt">◉</button>
+        <button class="icon-button card-action" data-copy="${prompt.id}" title="Copy prompt">⧉</button>
+        <button class="icon-button card-action favorite-action ${favorite ? "active" : ""}" data-favorite="${prompt.id}" title="${favorite ? "Remove from favorites" : "Add to favorites"}">${favorite ? "★" : "☆"}</button>
       </div>
       <div class="prompt-send-actions" aria-label="Send prompt to an AI chat">
         <span>Send to</span>
@@ -166,6 +180,35 @@ function renderPrompts() {
     $("#char-count").textContent = `${prompt.text.length} characters`;
     renderChatLinks();
     switchView("studio");
+  }));
+
+  $$("[data-preview]").forEach(button => button.addEventListener("click", () => {
+    const prompt = state.data.prompts.find(item => item.id === button.dataset.preview);
+    $("#preview-title").textContent = prompt.name;
+    $("#preview-meta").textContent = `${prompt.category || "General"} · ${prompt.difficulty || "Intermediate"} · v${prompt.version}`;
+    $("#preview-text").textContent = prompt.text;
+    $("#preview-input").textContent = prompt.exampleInput || "No example input supplied.";
+    $("#preview-output").textContent = prompt.exampleOutput || "No example output supplied.";
+    $("#preview-modal").classList.remove("hidden");
+  }));
+
+  $$("[data-copy]").forEach(button => button.addEventListener("click", async () => {
+    const prompt = state.data.prompts.find(item => item.id === button.dataset.copy);
+    try {
+      await navigator.clipboard.writeText(prompt.text);
+      showToast("Prompt copied");
+    } catch {
+      showToast("Clipboard access is unavailable");
+    }
+  }));
+
+  $$("[data-favorite]").forEach(button => button.addEventListener("click", () => {
+    const id = button.dataset.favorite;
+    const favorites = JSON.parse(localStorage.getItem("promptforge-favorites") || "[]");
+    const next = favorites.includes(id) ? favorites.filter(item => item !== id) : [...favorites, id];
+    localStorage.setItem("promptforge-favorites", JSON.stringify(next));
+    renderPrompts();
+    showToast(next.includes(id) ? "Added to favorites" : "Removed from favorites");
   }));
 
   $$("[data-rate]").forEach(button => button.addEventListener("click", async () => {
